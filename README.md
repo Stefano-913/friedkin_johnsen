@@ -251,6 +251,18 @@ Matrices can be provided in either .csv or .json files:
   * in a dictionary, under the "matrix" key.  
 `{... , "matrix": [[0, 1], [1, 0]], ...}`
 
+## Directory structure
+![directory structure flowchart](friedkin_johnsen/project_flowchart.png)
+Here we can see a clearer picture of the import dependencies, which will be of great help in the discussion of the organization of the modules:
+- error_messages: an helper module to improve context in errors (admittedly superfluous and mainly used to familiarize with the libraries);
+-  get_matrices: package containing all matrix-related functions, with the 'get_matrices.py' module as primary access point:  
+   * 'load_matrices_from_files.py' and 'matrix_conversion.py' mainly provide the tools to extract a matrix from .json or .csv file and convert it to np.ndarray type;
+   * 'matrix_check.py' and 'matrix_utils.py' work to retrieve information from input matrices and normalize them, respectively;
+   * 'get_matrices.py' completes the process by using the previous modules to retrieve the matrices, convert and validate them and finally adding the missing ones using 'build_rng_matrices.py';
+*  opinion matrices: contains the opinion models (base opinion model, De Groot, Friedkin-Johnsen);
+* 'simulation.py' introduces the chance to run parallel simulations;
+* 'handle_config_file.py' and 'output_file.py' simply handle the configuration and output files respectively.
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first
