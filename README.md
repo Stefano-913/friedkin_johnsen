@@ -261,6 +261,150 @@ Matrices can be provided in either .csv or .json files:
   * in a dictionary, under the "matrix" key.  
 `{... , "matrix": [[0, 1], [1, 0]], ...}`
 
+## Example use
+
+#### All user-provided matrices
+If a user wanted to provide all three matrices for a deterministic simulation, below there are examples of the acceptable matrix formats.  
+For the current example, suppose all the matrix files to be in the current directory.
+##### file: adjacency.csv
+```csv
+0, 0, 1, 0
+1, 0, 3, 0
+1, 2, 0, 2
+0, 1, 0, 0
+```
+
+##### file: prejudice.json
+```json
+[[0.5, 0.2, 0.1],
+ [1, 0.7, 0],
+ [0.5, 0.2, 0.1],
+ [0.2, 0.2, 0.2]]
+```
+
+##### file: susceptibility.json
+```json
+{"matrix_name": "susceptibility",
+ "matrix": [[0.5, 0, 0, 0],
+            [0, 0.3, 0, 0],
+            [0, 0, 0.5, 0],
+            [0, 0, 0, 1]]}
+```
+Given these matrix files, the program can be launched:
+```bash
+$ friedkin-johnsen
+The user may now modify the configuration file 'matrix_config.json'
+in the current directory according to their preferences.
+Press the Enter key when finished to proceed with the simulation(s):
+```
+Since no "--config-dir"/"-cd" or option was added, the configuration file is created in the current directory.  
+It can now be edited with the file paths of the matrices. Since the user-provided matrices take precedence over the machine-generated ones (and here we generate none), all the other parameters can be left untouched or even have their keys deleted.
+```
+{
+  "mtx_files_directory": null,
+  "number_of_nodes": 1000,
+  "matrices": {
+    "adjacency": {
+      "file_name": "adjacency.csv",
+      "params": {...}
+    },
+    "prejudice": {
+      "file_name": "prejudice.json",
+      "params": {...}
+    },
+    "susceptibility": {
+      "file_name": "susceptibility.json"
+    }
+  }
+}
+```
+After pressing the Enter key, a "simulation_result.json" file is created which contains the solution of our simulation.
+
+Configuration files can be reused for multiple simulations, but if the user would like to reset the current one to default values, they can add the '-r' flag to the package call.
+```bash
+$ friedkin-johnsen -r
+```
+
+#### Randomly generated matrix
+Suppose that we now wanted to study the behavior of the model using a random adjacency matrix:  
+all we need to do is add "prejudice.json" and "susceptibility.json" in the configuration file, just like before, leaving the "file_name" entry of "adjacency" empty and instead fixing some parameters of interest in its "param" section:
+```json
+{
+  "mtx_files_directory": null,
+  "number_of_nodes": 1000,
+  "matrices": {
+    "adjacency": {
+      "file_name": null,
+      "params": {
+        "mean_node_degree": 3,
+        "prob_rewire_edge": 0.1,
+        "weights_variability": 0.5,
+        "min_edge_weight": 0.01,
+        "tries": 100,
+        "seed": null
+      }
+    },
+    "prejudice": {
+      "file_name": "prejudice.json",
+      "params": {...}
+    },
+    "susceptibility": {
+      "file_name": "susceptibility.json",
+      "params": {...}
+    }
+  }
+}
+```
+Make sure to read the documentation of the respective builders as you do that, otherwise it's very easy to insert invalid values: here, for example, setting the "mean_node_degree" any higher would've triggered an Error.
+
+If the user wants randomly generated matrices that still yield reproductible results across simulations, it's recommended to fix the seed (with due caution [[warning]]).
+
+Notice how the "number of nodes" entry can still be left untouched: we provided two matrices that the program can deduce that from, so the parameter from the file just isn't used.  
+If we were to generate all three matrices, that entry should be changed as well.
+
+#### Matrices in other directories
+If your matrices are in a directory different from the one you're currently in, another option is to simply choose to use an absolute path:
+```
+{
+  "mtx_files_directory": null,
+  "number_of_nodes": 1000,
+  "matrices": {
+    "adjacency": {
+      "file_name": "absolute/path/to/adjacency/file.csv",
+      ...
+      }}}
+```
+Relative paths also work, and they can be really handy, but in more complex cases the dependencies can become confusing pretty fast:  a relative path gets first resolved against the "mtx_files_directory" entry and, if that's empty, against the directory the configuration file is in.
+
+In a relatively common case, if you were to save all the matrices in the same directory, that's the best use of "mtx_files_directory", as it groups the shared portion of the paths:  
+
+```json
+{
+  "mtx_files_directory": "shared/file/.../path",
+...
+  "matrices": {
+    "adjacency": {
+      "file_name": "adjacency.csv",
+      ...
+      }
+    },
+    "prejudice": {
+      "file_name": "prejudice.csv",
+      ...
+    },
+    "susceptibility": {
+      "file_name": "susceptibility.csv",
+      ...
+    }
+}
+```
+If the "mtx_files_directory" were also relative, it would still resolved against the directory the configuration file is in (that defaults to the current directory anyway).
+
+In case of every possible path being relative, one can think of the resolution process as a hierarchy of directories: every relative directory resolves against the one above it (and defaults to it also).  
+Current directory > --config-dir > "mtx_files_directory" > "file_name"
+
+Again, this is how it works but usually there's just no need to define a config-dir different from the current one.
+
 ## Directory structure
 ![directory structure flowchart](friedkin_johnsen/project_flowchart.png)
 Here we can see a clearer picture of the import dependencies, which will be of great help in the discussion of the organization of the modules:
