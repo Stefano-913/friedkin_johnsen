@@ -120,9 +120,10 @@ Since the current Python version isn't supported, the suggested way to install t
   python -m pip install .
 ```
 
-For development, it's recommended to use the `requirements_dev` file and the `--editable` flag instead:
+For development, it's recommended to also use the `requirements_dev` file in addition to the regular one and add the `--editable` flag instead:
 
 ```bash
+  conda install --file requirements.txt
   conda install --file requirements_dev.txt
   python -m pip install --editable
 ```
