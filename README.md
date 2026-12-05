@@ -125,7 +125,7 @@ For development, it's recommended to also use the `requirements_dev` file in add
 ```bash
   conda install --file requirements.txt
   conda install --file requirements_dev.txt
-  python -m pip install --editable
+  python -m pip install --editable .
 ```
 
 ## Usage
