@@ -240,6 +240,17 @@ For further details about the "param" arguments in the matrix-specific sections,
 
 > **WARNING**: It's highly unadvised to set the same seed between prejudice and susceptibility matrices, as they share sampling technique and it would result in every node having a prejudice value identical to its susceptibility.
 
+#### Matrix format input
+
+Matrices can be provided in either .csv or .json files:
+- **csv**: accepted format is a file containing only a sequence of numbers separated by spaces, with rows separated by commas;  
+`0 1, 1 0`
+- **json**: there are actually two accepted formats:
+  * plain list;  
+`[[0, 1], [1, 0]]`
+  * in a dictionary, under the "matrix" key.  
+`{... , "matrix": [[0, 1], [1, 0]], ...}`
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first
