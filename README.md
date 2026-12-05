@@ -261,6 +261,22 @@ Matrices can be provided in either .csv or .json files:
   * in a dictionary, under the "matrix" key.  
 `{... , "matrix": [[0, 1], [1, 0]], ...}`
 
+#### Matrix requirements
+As discussed in the models[] section, the matrices are subject to some requirements.
+The most strict ones are the following (an infringement on these will throw an error):
+- **adjacency matrix** must be a square 2D matrix with no row comprised entirely of "0"s (every agent must have an incoming edge);
+- **susceptibility** must be square 2D diagonal matrix.
+
+The mathematical requirements that the package will be able to ensure (with warning):
+- **adjacency matrix** is required to have all non-negative entries (their absolute value will be taken);
+- **adjacency matrix** is required to be stochastic (row-normalization will occur);
+- **susceptibility matrix** is required to have its values comprised between 0 and 1 (linear rescaling will occur);
+
+Lastly, without even warnings:
+- **prejudice matrix** will be linearly rescaled as well to use the [0, 1] interval to the fullest if it wasn't already but, far from an actual requirement, it's an arbitrary choice to guarantee ease of comparison in simulations with possibly different opinion intervals.
+
+---
+
 ## Example use
 
 #### All user-provided matrices
