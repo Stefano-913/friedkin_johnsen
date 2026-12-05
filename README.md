@@ -250,8 +250,11 @@ For further details about the "param" arguments in the matrix-specific sections,
 #### Matrix format input
 
 Matrices can be provided in either .csv or .json files:
-- **csv**: accepted format is a file containing only a sequence of numbers separated by spaces, with rows separated by commas;  
-`0 1, 1 0`
+- **csv**: accepted format is a file containing only a sequence of numbers separated by commas, with rows separated by newlines;  
+```csv
+0, 1
+1, 0
+```
 - **json**: there are actually two accepted formats:
   * plain list;  
 `[[0, 1], [1, 0]]`
