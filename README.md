@@ -104,20 +104,26 @@ The project was tested both on Windows and Linux.
 The full list of requirements for use is in [requirements.txt].
 
 ## Installation
+Since the current Python version isn't supported, the suggested way to install the `Friedkin-Johnsen` package is making use of Conda environments:  
 
-The suggested way to install the `Friedkin-Johnsen` package is via `pip`:
-
+1. if you don't have a suitable conda environment that maintains any of the supported Python versions already, create one:  
+('env_name' being a placeholder for your chosen name)
 ```bash
+  conda create --name <env_name> python=3.14
+```
+2. once the environement is established, please proceed with the installation as such:
+```bash
+  conda activate <env_name>
   git clone https://github.com/Stefano-913/friedkin_johnsen.git
   cd friedkin_johnsen
+  conda install --file requirements.txt
   python -m pip install .
 ```
 
-For development, it's recommended to use the `--editable` flag alogside the
-`dev` requirements instead:
+For development, it's recommended to use the `requirements_dev` file and the `--editable` flag instead:
 
 ```bash
-  pip install -r requirements_dev.txt
+  conda install --file requirements_dev.txt
   python -m pip install --editable
 ```
 
