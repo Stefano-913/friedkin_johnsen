@@ -445,6 +445,19 @@ Here we can see a clearer picture of the import dependencies, which will be of g
 * 'simulation.py' introduces the chance to run parallel simulations;
 * 'handle_config_file.py' and 'output_file.py' simply handle the configuration and output files respectively.
 
+
+## Testing
+The tests of the various modules are provided in the corresponding [tests] directory and executed from the project root directory with the following command:
+
+```bash
+python -m pytest ./friedkin_johnsen/tests/ --cov=friedkin_johnsen --cov-config=.coveragerc
+```
+
+The [pytest](https://pytest.org) package was used for the tests.  
+The coverage of the project is 95%, with only the `__main__` and the purely virtual methods of `BaseOpinionModel` not being run in the tests.
+
+Helper functions have been used to simulate input files, especially for the loading of matrices and the creation of configuration files. These have been tested lightly, as their interconnectedness with the functions they were meant to test provided partial mutual validation due to the circularity of writing in a file and reading from it.
+
 ---
 
 ## Known issues
