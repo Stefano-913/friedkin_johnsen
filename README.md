@@ -5,6 +5,29 @@
 opinion models (De Groot, Friedkin-Johnsen) and applies it to a given set of
 matrices.
 
+## Index
+#### [Overview](#overview)
+- ##### [The models](#the-models)
+- ##### [The matrices](#the-matrices)
+#### [Requirements](#requirements)
+#### [Installation](#installation)
+#### [Usage](#usage)
+- ##### [Tolerance](#tolerance)
+- ##### [Snapshot frequency](#snapshot-frequency)
+- ##### [Configuration file](#configuration-file)
+#### [Example use](#example-use)
+- ##### [All user-provided matrices](#all-user-provided-matrices)
+- ##### [Randomly generated matrix](#randomly-generated-matrix)
+- ##### [Matrices in other directories](#matrices-in-other-directories)
+#### [Directory structure](#directory-structure)
+#### [Testing](#testing)
+#### [Known issues](#known-issues)
+#### [Bibliography](#bibliography)
+#### [Contributing](#contributing)
+#### [License](#license)
+
+---
+
 ### The models
 
 Given a set of **n** agents (sometimes called "users"), their opinions are represented by a floating number in a [0, 1] interval and each agent's opinion evolves according to the ones of its neighbours.  
