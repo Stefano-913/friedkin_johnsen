@@ -7,24 +7,24 @@ matrices.
 
 ## Index
 #### [Overview](#overview)
-- ##### [The models](#the-models)
-- ##### [The matrices](#the-matrices)
-#### [Requirements](#requirements)
-#### [Installation](#installation)
-#### [Usage](#usage)
-- ##### [Tolerance](#tolerance)
-- ##### [Snapshot frequency](#snapshot-frequency)
-- ##### [Configuration file](#configuration-file)
-#### [Example use](#example-use)
-- ##### [All user-provided matrices](#all-user-provided-matrices)
-- ##### [Randomly generated matrix](#randomly-generated-matrix)
-- ##### [Matrices in other directories](#matrices-in-other-directories)
-#### [Directory structure](#directory-structure)
-#### [Testing](#testing)
-#### [Known issues](#known-issues)
-#### [Bibliography](#bibliography)
-#### [Contributing](#contributing)
-#### [License](#license)
+- ##### [The models](#the-models-1)
+- ##### [The matrices](#the-matrices-1)
+#### [Requirements](#requirements-1)
+#### [Installation](#installation-1)
+#### [Usage](#usage-1)
+- ##### [Tolerance](#tolerance-1)
+- ##### [Snapshot frequency](#snapshot-frequency-1)
+- ##### [Configuration file](#configuration-file-1)
+#### [Example use](#example-use-1)
+- ##### [All user-provided matrices](#all-user-provided-matrices-1)
+- ##### [Randomly generated matrix](#randomly-generated-matrix-1)
+- ##### [Matrices in other directories](#matrices-in-other-directories-1)
+#### [Directory structure](#directory-structure-1)
+#### [Testing](#testing-1)
+#### [Known issues](#known-issues-1)
+#### [Bibliography](#bibliography-1y)
+#### [Contributing](#contributing-1)
+#### [License](#license-1)
 
 ---
 
@@ -467,14 +467,14 @@ Again, this is how it works but usually there's just no need to define a config-
 ## Directory structure
 ![directory structure flowchart](friedkin_johnsen/project_flowchart.png)
 Here we can see a clearer picture of the import dependencies, which will be of great help in the discussion of the organization of the modules:
-- error_messages: an helper module to improve context in errors (admittedly superfluous and mainly used to familiarize with the libraries);
--  **get_matrices**: package containing all matrix-related functions, with the 'get_matrices.py' module as primary access point:  
-   * 'load_matrices_from_files.py' and 'matrix_conversion.py' mainly provide the tools to extract a matrix from .json or .csv file and convert it to np.ndarray type;
-   * 'matrix_check.py' and 'matrix_utils.py' work to retrieve information from input matrices and normalize them, respectively;
-   * 'get_matrices.py' completes the process by using the previous modules to retrieve the matrices, convert and validate them and finally adding the missing ones using 'build_rng_matrices.py';
-*  **opinion matrices**: contains the opinion models ('base opinion model', 'De Groot', 'Friedkin-Johnsen');
-* 'simulation.py' introduces the chance to run parallel simulations;
-* 'handle_config_file.py' and 'output_file.py' simply handle the configuration and output files respectively.
+- [`error_messages`](https://stefano-913.github.io/friedkin_johnsen/API/error_messages.html): an helper module to improve context in errors (admittedly superfluous and mainly used to familiarize with the libraries);
+-  [**`matrix_funcs`**](https://stefano-913.github.io/friedkin_johnsen/API/matrices/matrix_functions.html): package containing all matrix-related functions, with the [`get_matrices.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/get_matrices.html) module as primary access point:  
+   * [`load_matrices_from_files.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/load_matrices_from_files.html) and [`matrix_conversion.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/matrix_conversion.html) mainly provide the tools to extract a matrix from .json or .csv file and convert it to np.ndarray type;
+   * [`matrix_check.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/matrix_check.html) and [`matrix_utils.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/matrix_utils.html) work to retrieve information from input matrices and normalize them, respectively;
+   * [`get_matrices.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/get_matrices.html) completes the process by using the previous modules to retrieve the matrices, convert and validate them and finally adding the missing ones using [`build_rng_matrices.py`](https://stefano-913.github.io/friedkin_johnsen/API/matrices/build_rng_matrices.html);
+*  [**`opinion models`**](https://stefano-913.github.io/friedkin_johnsen/API/opinion_models/opinion_models.html): contains the opinion models ([`base opinion model`](https://stefano-913.github.io/friedkin_johnsen/API/opinion_models/base_model.html), [`De Groot`](https://stefano-913.github.io/friedkin_johnsen/API/opinion_models/de_groot.html), [`Friedkin-Johnsen`](https://stefano-913.github.io/friedkin_johnsen/API/opinion_models/friedkin_johnsen.html));
+* [`simulation.py`](https://stefano-913.github.io/friedkin_johnsen/API/simulation.html) introduces the chance to run parallel simulations;
+* [`handle_config_file.py`](https://stefano-913.github.io/friedkin_johnsen/API/handle_config_file.html) and [`output_file.py`](https://stefano-913.github.io/friedkin_johnsen/API/output_file.html) simply handle the configuration and output files respectively.
 
 
 ## Testing
