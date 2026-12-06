@@ -1,0 +1,338 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build RNG matrices &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Matrix check" href="matrix_check.html" />
+    <link rel="prev" title="Matrix Functions" href="matrix_functions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Friedkin Johnsen</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../opinion_models/opinion_models.html">Opinion Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="matrix_functions.html">Matrix Functions</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Build RNG matrices</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#adjacency-matrix">Adjacency matrix</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#prejudice-matrix">Prejudice matrix</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#susceptibility-matrix">Susceptibility matrix</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_check.html">Matrix check</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_utils.html">Matrix utils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_conversion.html">Matrix conversion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load_matrices_from_files.html">Load matrices from files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="get_matrices.html">Get matrices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../simulation.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../output_file.html">Output file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../handle_config_file.html">Handle configuration file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../error_messages.html">Error messages</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Friedkin Johnsen</a></li>
+          <li class="breadcrumb-item"><a href="matrix_functions.html">Matrix Functions</a></li>
+      <li class="breadcrumb-item active">Build RNG matrices</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/API/matrices/build_rng_matrices.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-friedkin_johnsen.build_rng_matrices">
+<span id="build-rng-matrices"></span><h1>Build RNG matrices<a class="headerlink" href="#module-friedkin_johnsen.build_rng_matrices" title="Link to this heading"></a></h1>
+<p>Builds randomly generated matrices for a Friedkin-Johnsen opinion
+dynamics model.</p>
+<p>This module can generate an adjacency matrix, a susceptibility matrix
+and a prejudice matrix (all with indipendent seeding).</p>
+<p class="rubric">Functions</p>
+<dl class="simple">
+<dt>build_adjacency_matrix</dt><dd><p>Builds a connected Watts-Strogatz small-world graph with directed
+weighted edges. The resulting matrix is also sparse and row-stochastic.</p>
+</dd>
+<dt>build_prejudice_matrix</dt><dd><p>Dense (nodes, no_of_topics) array of the users’ initial opinions,
+drawn from a normal distribution and clipped to [0, 1].</p>
+</dd>
+<dt>build_susceptibility_matrix</dt><dd><p>Sparse diagonal matrix of the users’ susceptibility to their
+neighbours, drawn from a normal distribution and clipped to [0, 1].</p>
+</dd>
+</dl>
+<section id="adjacency-matrix">
+<h2>Adjacency matrix<a class="headerlink" href="#adjacency-matrix" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.build_rng_matrices.build_adjacency_matrix">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.build_rng_matrices.</span></span><span class="sig-name descname"><span class="pre">build_adjacency_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_node_degree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prob_rewire_edge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights_variability</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_edge_weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tries</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/build_rng_matrices.html#build_adjacency_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.build_rng_matrices.build_adjacency_matrix" title="Link to this definition"></a></dt>
+<dd><p>Build a sparse directed adjacency matrix for a Friedkin-Johnsen model,
+using the Watts-Strogatz algorithm to generate a small-world graph
+with a connected graph of users to which weights are later added.</p>
+<p>The graph starts from a ring lattice, where each node is
+connected to a fixed number of its neighbours and its edges randomly
+rewired until the resulting graph is connected.
+The values of the edge weights for each node are drawn from a
+Dirichlet distribution, which naturally produces a stochastic matrix,
+with a set minimum edge weight so that influence remains relevant and
+no edge gets functionally erased by an especially low sampling.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodes</strong> (<em>int</em><em>, </em><em>default=1000</em>) – Number of nodes in the graph, which must be greater than
+<cite>mean_node_degree</cite>.</p></li>
+<li><p><strong>mean_node_degree</strong> (<em>int</em><em>, </em><em>default=6</em>) – Mean degree of each node (or <cite>k</cite> in the Watts-Strogatz notation).
+It’s required to be an integer equal or greater than 2 and it’s
+important to also node that the actual value used in the
+algorithm is k//2 (so, k=4 yields the same result as k=5).</p></li>
+<li><p><strong>prob_rewire_edge</strong> (<em>float</em><em>, </em><em>default=0.1</em>) – Probability of rewiring each edge, its value required to be
+in [0,1].</p></li>
+<li><p><strong>weights_variability</strong> (<em>float</em><em>, </em><em>default=0.5</em>) – Parameter of the Dirichlet distribution used to sample each node’s
+outgoing edge weights, required to be non-negative.
+Low values produce near-uniform weights while high values produce
+more extreme, unevenly distributed weights.
+A minimum value of 0.001 is enforced regardless of input to
+avoid division by zero, as well as a maximum value of 100;
+but the suggested range is roughly (0.01, 5).</p></li>
+<li><p><strong>min_edge_weight</strong> (<em>float</em><em>, </em><em>default=0.01</em>) – Minimum possible weight for an edge. If the minimum edge weight
+is set equal or higher than the inverse of the degree of a node,
+all its edges will have the same value 1/degree due to
+normalization constraints.
+Any value is clamped to a minimum of 0.001 to avoid division
+by zero.</p></li>
+<li><p><strong>tries</strong> (<em>int</em><em>, </em><em>default=100</em>) – Number of attempts to generate a connected graph before
+raising an error, must be greater than 0.</p></li>
+<li><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>) – The seed for the random number generator, required to be
+non-negative if given (None by default, which generates a
+random seed).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A square floating-point sparse array which is connected and</dt><dd><p>stochastic; has shape (nodes, nodes) and weighted edges.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>scipy.sparse.csr_array</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If any of the inputs do not align with the type prescribed above.</p></li>
+<li><p><strong>ValueError</strong> – If the constraints on the input values are not respected, namely:
+    
+    - ‘nodes’ must be higher than ‘mean_node_degree’;
+    - ‘mean_node_degree’ must be equal or greater than 2;
+    - ‘prob_rewire_edge’ must be a valid probability ([0,1]);
+    - ‘std_edge_weight’ must be non-negative;
+    - ‘seed’ must be non-negative;
+    - ‘tries’ must be higher than 0.</p></li>
+<li><p><strong>RuntimeError</strong> – If a connected graph could not be generated within ‘tries’
+    attempts.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Warns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>UserWarning</strong> –</p>
+<ul class="simple">
+<li><p>‘weights_variability’ is negative, the value will be
+clipped to 0.01;</p></li>
+<li><p>‘min_edge_weight’ is negative, the value will be replaced by
+the lowest possible one (0.001);</p></li>
+<li><p>‘min_edge_weight’ is equal or higher than 0.5, since all
+nodes will have edges with uniform weight;</p></li>
+<li><p>‘min_edge_weight’ is equal or higher than
+1/’mean_node_degree’, then a significant portion of the nodes
+might have edges with uniform weight.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Modifying the weights, one can functionally isolate users if formally
+present edges are set to have weight close to zero. To prevent this,
+a minimum edge value is etablished; conscious of the fact that in cases
+of very high degree (or very high minimum) this de-facto nullifies the
+Dirichlet distribution and for a significant portion of the nodes
+can default to a uniform weight distribution of 1/degree in the edges.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="prejudice-matrix">
+<h2>Prejudice matrix<a class="headerlink" href="#prejudice-matrix" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.build_rng_matrices.build_prejudice_matrix">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.build_rng_matrices.</span></span><span class="sig-name descname"><span class="pre">build_prejudice_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_of_topics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_prejudice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std_prejudice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/build_rng_matrices.html#build_prejudice_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.build_rng_matrices.build_prejudice_matrix" title="Link to this definition"></a></dt>
+<dd><p>Build a dense matrix representing prejudice values in a
+Friedkin-Johnsen model (with custom number of topics).</p>
+<p>The prejudice values are drawn from a normal distribution and
+clipped to [0, 1].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodes</strong> (<em>int</em><em>, </em><em>default=1000</em>) – Number of nodes in the graph, required to be equal or
+higher than 3.</p></li>
+<li><p><strong>no_of_topics</strong> (<em>int</em><em>, </em><em>default=1</em>) – Number of topics considered in the model. The output matrix shape
+will vary according to this parameter, as (nodes, no_of_topics),
+notably with (nodes, 1) as default case.</p></li>
+<li><p><strong>mean_prejudice</strong> (<em>float</em><em>, </em><em>default=0.5</em>) – Mean of the normal distribution used to sample prejudice values.
+Albeit the weight is capped at 1, it’s possible for
+mean_prejudice value to be set higher than that if the
+clipping is deemed desirable.</p></li>
+<li><p><strong>std_prejudice</strong> (<em>float</em><em>, </em><em>default=0.25</em>) – Standard deviation of the normal distribution used to sample
+prejudice values, required to be non-negative.</p></li>
+<li><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>) – The seed for the random number generator (None by default,
+which generates a random seed).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Floating-point array of shape (nodes, no_of_prejudices).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If any of the inputs do not align with the type prescribed above.</p></li>
+<li><p><strong>ValueError</strong> – If the constraints on the input values are not respected, namely:
+    - ‘nodes’ must be equal or higher than 3;
+    - ‘no_of_topics’ must be higher than 0;
+    - <cite>std_prejudice</cite> must be non-negative;
+    - ‘seed’ must be non-negative.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="susceptibility-matrix">
+<h2>Susceptibility matrix<a class="headerlink" href="#susceptibility-matrix" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.build_rng_matrices.build_susceptibility_matrix">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.build_rng_matrices.</span></span><span class="sig-name descname"><span class="pre">build_susceptibility_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_susceptibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std_susceptibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/build_rng_matrices.html#build_susceptibility_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.build_rng_matrices.build_susceptibility_matrix" title="Link to this definition"></a></dt>
+<dd><p>Build a sparse diagonal matrix representing susceptibility values in a
+Friedkin-Johnsen model.</p>
+<p>The susceptibility values are drawn from a normal distribution and
+clipped to [0, 1].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nodes</strong> (<em>int</em><em>, </em><em>default=1000</em>) – Number of nodes in the graph, required to be equal or higher than
+3.</p></li>
+<li><p><strong>mean_susceptibility</strong> (<em>float</em><em>, </em><em>default=0.5</em>) – Mean of the normal distribution used to sample
+susceptibility values.
+Albeit the weight is capped at 1, it’s possible for
+mean_susceptibility value to be set higher than that if the
+clipping is deemed desirable.</p></li>
+<li><p><strong>std_susceptibility</strong> (<em>float</em><em>, </em><em>default=0.25</em>) – Standard deviation of the normal distribution used to sample
+susceptibility values, required to be non-negative.</p></li>
+<li><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>) – The seed for the random number generator (None by default,
+which generates a random seed).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Floating-point diagonal matrix of shape (nodes, nodes).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>scipy.sparse.dia_array</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If any of the inputs do not align with the type prescribed above.</p></li>
+<li><p><strong>ValueError</strong> – If the constraints on the input values are not respected, namely:
+    - ‘nodes’ must be equal or higher than 3;
+    - <cite>std_susceptibility</cite> must be non-negative;
+    - ‘seed’ must be non-negative.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="matrix_functions.html" class="btn btn-neutral float-left" title="Matrix Functions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="matrix_check.html" class="btn btn-neutral float-right" title="Matrix check" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

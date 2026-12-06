@@ -1,0 +1,594 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>friedkin_johnsen.build_rng_matrices &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../API/modules.html">Friedkin Johnsen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">friedkin_johnsen.build_rng_matrices</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for friedkin_johnsen.build_rng_matrices</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" Builds randomly generated matrices for a Friedkin-Johnsen opinion</span>
+<span class="sd">    dynamics model.</span>
+
+<span class="sd">    This module can generate an adjacency matrix, a susceptibility matrix</span>
+<span class="sd">    and a prejudice matrix (all with indipendent seeding).</span>
+
+<span class="sd">    .. rubric:: Functions</span>
+
+<span class="sd">    build_adjacency_matrix</span>
+<span class="sd">        Builds a connected Watts-Strogatz small-world graph with directed</span>
+<span class="sd">        weighted edges. The resulting matrix is also sparse and row-stochastic.</span>
+
+<span class="sd">    build_prejudice_matrix</span>
+<span class="sd">        Dense (nodes, no_of_topics) array of the users' initial opinions,</span>
+<span class="sd">        drawn from a normal distribution and clipped to [0, 1].</span>
+
+<span class="sd">    build_susceptibility_matrix</span>
+<span class="sd">        Sparse diagonal matrix of the users' susceptibility to their</span>
+<span class="sd">        neighbours, drawn from a normal distribution and clipped to [0, 1].</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">diags_array</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.error_messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">item_summary_for_error</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_nodes</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">mean_node_degree</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="c1"># In the adjacency matrix, the 'mean node degree' parameter</span>
+    <span class="c1"># adds a requirement.</span>
+    <span class="c1"># Susceptibility and prejudice matrices instead</span>
+    <span class="c1"># keep the plain 'nodes &gt;= 3' condition.</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for number of nodes: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span><span class="si">}</span><span class="s2">. Expected integer number."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">mean_node_degree</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nodes</span> <span class="o">&lt;=</span> <span class="n">mean_node_degree</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid number of nodes: "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nodes</span><span class="si">}</span><span class="s2">. "</span>
+                             <span class="s2">"Expected integer number higher than mean node "</span>
+                             <span class="sa">f</span><span class="s2">"degree (current value: </span><span class="si">{</span><span class="n">mean_node_degree</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nodes</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid number of nodes: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">nodes</span><span class="si">}</span><span class="s2">. Expected positive integer number "</span>
+                         <span class="sa">f</span><span class="s2">"equal or higher than 3."</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid type for input seed: '</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="si">}</span><span class="s2">'. "</span>
+                        <span class="s2">"Expected either 'None' or integer number."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">int</span> <span class="ow">and</span> <span class="n">seed</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid input seed: '</span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2">'. "</span>
+                         <span class="s2">"Expected either 'None' or non-negative integer."</span><span class="p">)</span>
+
+<span class="c1"># ------</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_adjacency_input</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span>
+                          <span class="n">mean_node_degree</span><span class="p">,</span>
+                          <span class="n">prob_rewire_edge</span><span class="p">,</span>
+                          <span class="n">weights_variability</span><span class="p">,</span>
+                          <span class="n">min_edge_weight</span><span class="p">,</span>
+                          <span class="n">tries</span><span class="p">,</span>
+                          <span class="n">seed</span><span class="p">,</span>
+                          <span class="n">lowest_edge_weight</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">mean_node_degree</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for mean node degree: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">mean_node_degree</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected integer number."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mean_node_degree</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid mean node degree value: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mean_node_degree</span><span class="si">}</span><span class="s2">. "</span>
+                         <span class="s2">"Expected integer number higher or equal than 2."</span><span class="p">)</span>
+
+    <span class="n">check_nodes</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">mean_node_degree</span><span class="o">=</span><span class="n">mean_node_degree</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">prob_rewire_edge</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for probability of edge rewiring: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">prob_rewire_edge</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected floating-point value."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">prob_rewire_edge</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">prob_rewire_edge</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid probability of edge rewiring: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prob_rewire_edge</span><span class="si">}</span><span class="s2">. "</span>
+                         <span class="s2">"Expected floating-point comprised between "</span>
+                         <span class="s2">"0 and 1."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">weights_variability</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for variability of edge weight: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">weights_variability</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected a floating point."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">weights_variability</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"Invalid value for variability of edge weight: "</span>
+                      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">weights_variability</span><span class="si">}</span><span class="s2">. "</span>
+                      <span class="s2">"During process, the value will be assumed to be 0.01."</span><span class="p">,</span>
+                      <span class="ne">UserWarning</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">min_edge_weight</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for minimum edge weight: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">min_edge_weight</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected a floating point."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">min_edge_weight</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"Invalid value for minimum edge weight: "</span>
+                      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">min_edge_weight</span><span class="si">}</span><span class="s2">. During process, the "</span>
+                      <span class="s2">"value will be assumed to be the lowest "</span>
+                      <span class="sa">f</span><span class="s2">"possible (</span><span class="si">{</span><span class="n">lowest_edge_weight</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span> <span class="ne">UserWarning</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">min_edge_weight</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'min_edge_weight' value is </span><span class="si">{</span><span class="n">min_edge_weight</span><span class="si">}</span><span class="s2">, "</span>
+                      <span class="s2">"which will result in all nodes having edges with "</span>
+                      <span class="s2">"uniform weight."</span><span class="p">,</span>
+                      <span class="ne">UserWarning</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">min_edge_weight</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="o">/</span><span class="n">mean_node_degree</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'min_edge_weight' value is </span><span class="si">{</span><span class="n">min_edge_weight</span><span class="si">}</span><span class="s2">, "</span>
+                      <span class="s2">"while the mean degree of every node is "</span>
+                      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mean_node_degree</span><span class="si">}</span><span class="s2">. "</span>
+                      <span class="s2">"These values might result in a significant portion "</span>
+                      <span class="s2">"of the nodes having edges with uniform weight."</span><span class="p">,</span>
+                      <span class="ne">UserWarning</span><span class="p">)</span>
+
+    <span class="n">check_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">tries</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for input 'number of tries': "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">tries</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected integer number."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tries</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid input 'number of tries': "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tries</span><span class="si">}</span><span class="s2">. "</span>
+                         <span class="s2">"Expected positive integer number."</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="build_adjacency_matrix">
+<a class="viewcode-back" href="../../API/matrices/build_rng_matrices.html#friedkin_johnsen.build_rng_matrices.build_adjacency_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_adjacency_matrix</span><span class="p">(</span><span class="n">nodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+                           <span class="n">mean_node_degree</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span>
+                           <span class="n">prob_rewire_edge</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+                           <span class="n">weights_variability</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+                           <span class="n">min_edge_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
+                           <span class="n">tries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+                           <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">""" Build a sparse directed adjacency matrix for a Friedkin-Johnsen model,</span>
+<span class="sd">        using the Watts-Strogatz algorithm to generate a small-world graph</span>
+<span class="sd">        with a connected graph of users to which weights are later added.</span>
+
+<span class="sd">        The graph starts from a ring lattice, where each node is</span>
+<span class="sd">        connected to a fixed number of its neighbours and its edges randomly</span>
+<span class="sd">        rewired until the resulting graph is connected.</span>
+<span class="sd">        The values of the edge weights for each node are drawn from a</span>
+<span class="sd">        Dirichlet distribution, which naturally produces a stochastic matrix,</span>
+<span class="sd">        with a set minimum edge weight so that influence remains relevant and</span>
+<span class="sd">        no edge gets functionally erased by an especially low sampling.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nodes : int, default=1000</span>
+<span class="sd">            Number of nodes in the graph, which must be greater than</span>
+<span class="sd">            `mean_node_degree`.</span>
+
+<span class="sd">        mean_node_degree : int, default=6</span>
+<span class="sd">            Mean degree of each node (or `k` in the Watts-Strogatz notation).</span>
+<span class="sd">            It's required to be an integer equal or greater than 2 and it's</span>
+<span class="sd">            important to also node that the actual value used in the</span>
+<span class="sd">            algorithm is k//2 (so, k=4 yields the same result as k=5).</span>
+
+<span class="sd">        prob_rewire_edge : float, default=0.1</span>
+<span class="sd">            Probability of rewiring each edge, its value required to be</span>
+<span class="sd">            in [0,1].</span>
+
+<span class="sd">        weights_variability : float, default=0.5</span>
+<span class="sd">            Parameter of the Dirichlet distribution used to sample each node's</span>
+<span class="sd">            outgoing edge weights, required to be non-negative.</span>
+<span class="sd">            Low values produce near-uniform weights while high values produce</span>
+<span class="sd">            more extreme, unevenly distributed weights.</span>
+<span class="sd">            A minimum value of 0.001 is enforced regardless of input to</span>
+<span class="sd">            avoid division by zero, as well as a maximum value of 100;</span>
+<span class="sd">            but the suggested range is roughly (0.01, 5).</span>
+
+<span class="sd">        min_edge_weight : float, default=0.01</span>
+<span class="sd">            Minimum possible weight for an edge. If the minimum edge weight</span>
+<span class="sd">            is set equal or higher than the inverse of the degree of a node,</span>
+<span class="sd">            all its edges will have the same value 1/degree due to</span>
+<span class="sd">            normalization constraints.</span>
+<span class="sd">            Any value is clamped to a minimum of 0.001 to avoid division</span>
+<span class="sd">            by zero.</span>
+
+<span class="sd">        tries : int, default=100</span>
+<span class="sd">            Number of attempts to generate a connected graph before</span>
+<span class="sd">            raising an error, must be greater than 0.</span>
+
+<span class="sd">        seed : int, optional</span>
+<span class="sd">            The seed for the random number generator, required to be</span>
+<span class="sd">            non-negative if given (None by default, which generates a</span>
+<span class="sd">            random seed).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        scipy.sparse.csr_array</span>
+<span class="sd">            A square floating-point sparse array which is connected and</span>
+<span class="sd">             stochastic; has shape (nodes, nodes) and weighted edges.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If any of the inputs do not align with the type prescribed above.</span>
+
+<span class="sd">        ValueError</span>
+<span class="sd">            If the constraints on the input values are not respected, namely:</span>
+
+<span class="sd">            - 'nodes' must be higher than 'mean_node_degree';</span>
+<span class="sd">            - 'mean_node_degree' must be equal or greater than 2;</span>
+<span class="sd">            - 'prob_rewire_edge' must be a valid probability ([0,1]);</span>
+<span class="sd">            - 'std_edge_weight' must be non-negative;</span>
+<span class="sd">            - 'seed' must be non-negative;</span>
+<span class="sd">            - 'tries' must be higher than 0.</span>
+
+<span class="sd">        RuntimeError</span>
+<span class="sd">            If a connected graph could not be generated within 'tries'</span>
+<span class="sd">            attempts.</span>
+
+<span class="sd">        Warns</span>
+<span class="sd">        -----</span>
+<span class="sd">        UserWarning</span>
+<span class="sd">            - 'weights_variability' is negative, the value will be</span>
+<span class="sd">              clipped to 0.01;</span>
+<span class="sd">            - 'min_edge_weight' is negative, the value will be replaced by</span>
+<span class="sd">              the lowest possible one (0.001);</span>
+<span class="sd">            - 'min_edge_weight' is equal or higher than 0.5, since all</span>
+<span class="sd">              nodes will have edges with uniform weight;</span>
+<span class="sd">            - 'min_edge_weight' is equal or higher than</span>
+<span class="sd">              1/'mean_node_degree', then a significant portion of the nodes</span>
+<span class="sd">              might have edges with uniform weight.</span>
+
+<span class="sd">        Note</span>
+<span class="sd">        ----</span>
+<span class="sd">        Modifying the weights, one can functionally isolate users if formally</span>
+<span class="sd">        present edges are set to have weight close to zero. To prevent this,</span>
+<span class="sd">        a minimum edge value is etablished; conscious of the fact that in cases</span>
+<span class="sd">        of very high degree (or very high minimum) this de-facto nullifies the</span>
+<span class="sd">        Dirichlet distribution and for a significant portion of the nodes</span>
+<span class="sd">        can default to a uniform weight distribution of 1/degree in the edges.</span>
+<span class="sd">    """</span>
+    <span class="n">lowest_edge_weight</span> <span class="o">=</span> <span class="mf">0.001</span>
+
+    <span class="n">check_adjacency_input</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+                          <span class="n">mean_node_degree</span><span class="o">=</span><span class="n">mean_node_degree</span><span class="p">,</span>
+                          <span class="n">prob_rewire_edge</span><span class="o">=</span><span class="n">prob_rewire_edge</span><span class="p">,</span>
+                          <span class="n">weights_variability</span><span class="o">=</span><span class="n">weights_variability</span><span class="p">,</span>
+                          <span class="n">min_edge_weight</span><span class="o">=</span><span class="n">min_edge_weight</span><span class="p">,</span>
+                          <span class="n">tries</span><span class="o">=</span><span class="n">tries</span><span class="p">,</span>
+                          <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+                          <span class="n">lowest_edge_weight</span><span class="o">=</span><span class="n">lowest_edge_weight</span><span class="p">)</span>
+
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_watts_strogatz_graph</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+                                              <span class="n">k</span><span class="o">=</span><span class="n">mean_node_degree</span><span class="p">,</span>
+                                              <span class="n">tries</span><span class="o">=</span><span class="n">tries</span><span class="p">,</span>
+                                              <span class="n">p</span><span class="o">=</span><span class="n">prob_rewire_edge</span><span class="p">,</span>
+                                              <span class="n">seed</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">nx</span><span class="o">.</span><span class="n">NetworkXError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Could not generate a connected graph "</span>
+                           <span class="sa">f</span><span class="s2">"after </span><span class="si">{</span><span class="n">tries</span><span class="si">}</span><span class="s2"> tries: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">directed_graph</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">to_directed</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">min_edge_weight</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">min_edge_weight</span> <span class="o">&lt;</span> <span class="n">lowest_edge_weight</span><span class="p">:</span>
+        <span class="n">min_edge_weight</span> <span class="o">=</span> <span class="n">lowest_edge_weight</span>
+
+    <span class="n">alpha</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">weights_variability</span><span class="p">,</span> <span class="n">a_min</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">a_max</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+    <span class="n">node_degrees</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">degree</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes</span><span class="p">():</span>
+        <span class="n">neighbors</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">neighbors</span><span class="p">(</span><span class="n">node</span><span class="p">))</span>
+        <span class="n">row_weights</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">([</span><span class="n">alpha</span><span class="p">]</span><span class="o">*</span><span class="n">node_degrees</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">row_weights</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">min_edge_weight</span><span class="p">:</span>
+            <span class="n">degree</span> <span class="o">=</span> <span class="n">node_degrees</span><span class="p">[</span><span class="n">node</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">min_edge_weight</span> <span class="o">*</span> <span class="n">degree</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">row_weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">degree</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">degree</span><span class="p">)</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># The weights get all set to minimum first, then what's left</span>
+                <span class="c1"># available is distributed according to the Dirichlet sampling.</span>
+                <span class="n">weight_left_after_floor</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">min_edge_weight</span> <span class="o">*</span> <span class="n">degree</span>
+                <span class="n">row_weights</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_edge_weight</span> <span class="o">+</span>
+                               <span class="n">weight_left_after_floor</span> <span class="o">*</span> <span class="n">row_weights</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">neighbors</span><span class="p">,</span> <span class="n">row_weights</span><span class="p">):</span>
+            <span class="n">directed_graph</span><span class="p">[</span><span class="n">node</span><span class="p">][</span><span class="n">neighbor</span><span class="p">][</span><span class="s1">'weight'</span><span class="p">]</span> <span class="o">=</span> <span class="n">weight</span>
+
+    <span class="k">return</span> <span class="n">nx</span><span class="o">.</span><span class="n">adjacency_matrix</span><span class="p">(</span><span class="n">directed_graph</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s1">'weight'</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_prejudice_input</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span>
+                          <span class="n">no_of_topics</span><span class="p">,</span>
+                          <span class="n">mean_prejudice</span><span class="p">,</span>
+                          <span class="n">std_prejudice</span><span class="p">,</span>
+                          <span class="n">seed</span><span class="p">):</span>
+
+    <span class="n">check_nodes</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">no_of_topics</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for number of topics: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">no_of_topics</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected integer number."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">no_of_topics</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid number of topics: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">no_of_topics</span><span class="si">}</span><span class="s2">. "</span>
+                         <span class="s2">"Expected positive integer number."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">mean_prejudice</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid mean prejudice value: "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">mean_prejudice</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected a floating point."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">std_prejudice</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type for standard deviation of prejudice "</span>
+                        <span class="sa">f</span><span class="s2">"value: </span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">std_prejudice</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                        <span class="s2">"Expected a floating point."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">std_prejudice</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid standard deviation of prejudice value: "</span>
+                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">std_prejudice</span><span class="si">}</span><span class="s2">. "</span>
+                         <span class="s2">"Expected a non-negative floating point."</span><span class="p">)</span>
+
+    <span class="n">check_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="build_prejudice_matrix">
+<a class="viewcode-back" href="../../API/matrices/build_rng_matrices.html#friedkin_johnsen.build_rng_matrices.build_prejudice_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_prejudice_matrix</span><span class="p">(</span><span class="n">nodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+                           <span class="n">no_of_topics</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+                           <span class="n">mean_prejudice</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+                           <span class="n">std_prejudice</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.25</span><span class="p">,</span>
+                           <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+
+<span class="w">    </span><span class="sd">""" Build a dense matrix representing prejudice values in a</span>
+<span class="sd">        Friedkin-Johnsen model (with custom number of topics).</span>
+
+<span class="sd">        The prejudice values are drawn from a normal distribution and</span>
+<span class="sd">        clipped to [0, 1].</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nodes : int, default=1000</span>
+<span class="sd">            Number of nodes in the graph, required to be equal or</span>
+<span class="sd">            higher than 3.</span>
+
+<span class="sd">        no_of_topics : int, default=1</span>
+<span class="sd">            Number of topics considered in the model. The output matrix shape</span>
+<span class="sd">            will vary according to this parameter, as (nodes, no_of_topics),</span>
+<span class="sd">            notably with (nodes, 1) as default case.</span>
+
+<span class="sd">        mean_prejudice : float, default=0.5</span>
+<span class="sd">            Mean of the normal distribution used to sample prejudice values.</span>
+<span class="sd">            Albeit the weight is capped at 1, it's possible for</span>
+<span class="sd">            mean_prejudice value to be set higher than that if the</span>
+<span class="sd">            clipping is deemed desirable.</span>
+
+<span class="sd">        std_prejudice : float, default=0.25</span>
+<span class="sd">            Standard deviation of the normal distribution used to sample</span>
+<span class="sd">            prejudice values, required to be non-negative.</span>
+
+<span class="sd">        seed : int, optional</span>
+<span class="sd">            The seed for the random number generator (None by default,</span>
+<span class="sd">            which generates a random seed).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Floating-point array of shape (nodes, no_of_prejudices).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If any of the inputs do not align with the type prescribed above.</span>
+
+<span class="sd">        ValueError</span>
+<span class="sd">            If the constraints on the input values are not respected, namely:</span>
+<span class="sd">            - 'nodes' must be equal or higher than 3;</span>
+<span class="sd">            - 'no_of_topics' must be higher than 0;</span>
+<span class="sd">            - `std_prejudice` must be non-negative;</span>
+<span class="sd">            - 'seed' must be non-negative.</span>
+<span class="sd">    """</span>
+
+    <span class="n">check_prejudice_input</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+                          <span class="n">no_of_topics</span><span class="o">=</span><span class="n">no_of_topics</span><span class="p">,</span>
+                          <span class="n">mean_prejudice</span><span class="o">=</span><span class="n">mean_prejudice</span><span class="p">,</span>
+                          <span class="n">std_prejudice</span><span class="o">=</span><span class="n">std_prejudice</span><span class="p">,</span>
+                          <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="n">mean_prejudice</span><span class="p">,</span>
+                              <span class="n">scale</span><span class="o">=</span><span class="n">std_prejudice</span><span class="p">,</span>
+                              <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">no_of_topics</span><span class="p">)),</span>
+                   <span class="n">a_min</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">a_max</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_susceptibility_input</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">mean_susceptibility</span><span class="p">,</span>
+                               <span class="n">std_susceptibility</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+    <span class="n">check_nodes</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">mean_susceptibility</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid mean susceptibility value: "</span>
+                        <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">mean_susceptibility</span><span class="p">)</span><span class="si">}</span><span class="s2">'. "</span>
+                        <span class="s2">"Expected a floating point."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">std_susceptibility</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid type for standard deviation of "</span>
+                        <span class="s2">"susceptibility value: "</span>
+                        <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">std_susceptibility</span><span class="p">)</span><span class="si">}</span><span class="s2">'. "</span>
+                        <span class="s2">"Expected a floating point."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">std_susceptibility</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid standard deviation of susceptibility "</span>
+                         <span class="sa">f</span><span class="s2">"value: '</span><span class="si">{</span><span class="n">std_susceptibility</span><span class="si">}</span><span class="s2">'. "</span>
+                         <span class="s2">"Expected a non-negative floating point."</span><span class="p">)</span>
+
+    <span class="n">check_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="build_susceptibility_matrix">
+<a class="viewcode-back" href="../../API/matrices/build_rng_matrices.html#friedkin_johnsen.build_rng_matrices.build_susceptibility_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_susceptibility_matrix</span><span class="p">(</span><span class="n">nodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+                                <span class="n">mean_susceptibility</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+                                <span class="n">std_susceptibility</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.25</span><span class="p">,</span>
+                                <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">""" Build a sparse diagonal matrix representing susceptibility values in a</span>
+<span class="sd">        Friedkin-Johnsen model.</span>
+
+<span class="sd">        The susceptibility values are drawn from a normal distribution and</span>
+<span class="sd">        clipped to [0, 1].</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nodes : int, default=1000</span>
+<span class="sd">            Number of nodes in the graph, required to be equal or higher than</span>
+<span class="sd">            3.</span>
+
+<span class="sd">        mean_susceptibility : float, default=0.5</span>
+<span class="sd">            Mean of the normal distribution used to sample</span>
+<span class="sd">            susceptibility values.</span>
+<span class="sd">            Albeit the weight is capped at 1, it's possible for</span>
+<span class="sd">            mean_susceptibility value to be set higher than that if the</span>
+<span class="sd">            clipping is deemed desirable.</span>
+
+<span class="sd">        std_susceptibility : float, default=0.25</span>
+<span class="sd">            Standard deviation of the normal distribution used to sample</span>
+<span class="sd">            susceptibility values, required to be non-negative.</span>
+
+<span class="sd">        seed : int, optional</span>
+<span class="sd">            The seed for the random number generator (None by default,</span>
+<span class="sd">            which generates a random seed).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        scipy.sparse.dia_array</span>
+<span class="sd">            Floating-point diagonal matrix of shape (nodes, nodes).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If any of the inputs do not align with the type prescribed above.</span>
+
+<span class="sd">        ValueError</span>
+<span class="sd">            If the constraints on the input values are not respected, namely:</span>
+<span class="sd">            - 'nodes' must be equal or higher than 3;</span>
+<span class="sd">            - `std_susceptibility` must be non-negative;</span>
+<span class="sd">            - 'seed' must be non-negative.</span>
+<span class="sd">    """</span>
+
+    <span class="n">check_susceptibility_input</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+                               <span class="n">mean_susceptibility</span><span class="o">=</span><span class="n">mean_susceptibility</span><span class="p">,</span>
+                               <span class="n">std_susceptibility</span><span class="o">=</span><span class="n">std_susceptibility</span><span class="p">,</span>
+                               <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+    <span class="n">susceptibilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span>
+        <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="n">mean_susceptibility</span><span class="p">,</span>
+                   <span class="n">scale</span><span class="o">=</span><span class="n">std_susceptibility</span><span class="p">,</span>
+                   <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+        <span class="n">a_min</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">a_max</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">diags_array</span><span class="p">(</span><span class="n">susceptibilities</span><span class="o">.</span><span class="n">flatten</span><span class="p">())</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,265 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>friedkin_johnsen.matrix_conversion &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../API/modules.html">Friedkin Johnsen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">friedkin_johnsen.matrix_conversion</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for friedkin_johnsen.matrix_conversion</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" Conversion of inputs to floating-point Numpy arrays.</span>
+
+<span class="sd">    Functions to convert array-like objects (or their strings representations)</span>
+<span class="sd">    to floating-point Numpy ndarrays. The inputs containing complex numbers,</span>
+<span class="sd">    NaNs or infinite values will not be converted and raise instead.</span>
+
+<span class="sd">    .. rubric:: Functions</span>
+
+<span class="sd">    to_array</span>
+<span class="sd">        Convert input to a floating-point ndarray.</span>
+
+<span class="sd">    to_2D_matrix</span>
+<span class="sd">        Convert input to a floating-point 2D matrix.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.error_messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">item_summary_for_error</span>
+
+
+<div class="viewcode-block" id="to_array">
+<a class="viewcode-back" href="../../API/matrices/matrix_conversion.html#friedkin_johnsen.matrix_conversion.to_array">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_array</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+             <span class="n">array_error_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""" Convert the input to a floating-point Numpy ndarray.</span>
+
+<span class="sd">        Strings are also accepted, provided they are convertible</span>
+<span class="sd">        to an array-like object and do not need to be evaluated</span>
+<span class="sd">        (e.g. "2+5", "np.sin(1)" or "np.e" are not be considered valid inputs).</span>
+
+<span class="sd">        Does not accept objects containing complex numbers, infinite values or</span>
+<span class="sd">        NaNs.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        array : str or array_like</span>
+<span class="sd">            Array-like object (or string representing one) to be converted to</span>
+<span class="sd">            Numpy ndarray.</span>
+
+<span class="sd">        array_error_name : str, optional</span>
+<span class="sd">            Name of the array to be used in error messages, by default an empty</span>
+<span class="sd">            string.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array: np.ndarray</span>
+<span class="sd">            A floating-point Numpy ndarray.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If the input cannot be converted to a floating-point ndarray</span>
+<span class="sd">            or contains complex numbers.</span>
+
+<span class="sd">        ValueError</span>
+<span class="sd">            If the input object contains NaN, infinite values or if the string</span>
+<span class="sd">            contains an invalid expression.</span>
+
+<span class="sd">        SyntaxError</span>
+<span class="sd">            If the input is entered by a string with a syntax error.</span>
+<span class="sd">    """</span>
+    <span class="n">array_summary</span> <span class="o">=</span> <span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">array_error_name</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">array</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">array</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"String '</span><span class="si">{</span><span class="n">array_summary</span><span class="si">}</span><span class="s2">' contains invalid "</span>
+                             <span class="sa">f</span><span class="s2">"expression that might need evaluation.</span><span class="se">\n</span><span class="s2">"</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+        <span class="k">except</span> <span class="p">(</span><span class="ne">SyntaxError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"String '</span><span class="si">{</span><span class="n">array_summary</span><span class="si">}</span><span class="s2">' contains a syntax "</span>
+                              <span class="sa">f</span><span class="s2">"error that invalidates the input.</span><span class="se">\n</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">array_summary</span><span class="si">}</span><span class="s2"> cannot be "</span>
+                         <span class="sa">f</span><span class="s2">"converted to a matrix.</span><span class="se">\n</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">array</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">array_summary</span><span class="si">}</span><span class="s2"> contains complex values, "</span>
+                        <span class="sa">f</span><span class="s2">"which are not supported."</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="n">array</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Values in </span><span class="si">{</span><span class="n">array_summary</span><span class="si">}</span><span class="s2"> cannot be "</span>
+                        <span class="sa">f</span><span class="s2">"converted to floating-point.</span><span class="se">\n</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">array</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">array_summary</span><span class="si">}</span><span class="s2"> contains NaN or infinite values."</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">array</span></div>
+
+
+
+<div class="viewcode-block" id="to_2D_matrix">
+<a class="viewcode-back" href="../../API/matrices/matrix_conversion.html#friedkin_johnsen.matrix_conversion.to_2D_matrix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_2D_matrix</span><span class="p">(</span><span class="n">mtx</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+                 <span class="n">array_error_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""" Converts the input to a floating point 2D matrix.</span>
+<span class="sd">        Strings are also accepted, provided they are convertible to an</span>
+<span class="sd">        array-like object.</span>
+<span class="sd">        One dimensional matrices and scalars will also be accepted as</span>
+<span class="sd">        degenerate cases and interpreted as column vectors.</span>
+<span class="sd">        Objects that result in a dimensionality higher than 2 will not be</span>
+<span class="sd">        accepted.</span>
+
+<span class="sd">        Does not accept objects containing complex numbers, infinite</span>
+<span class="sd">        values or NaNs.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        mtx : str or array_like</span>
+<span class="sd">            Array-like object (or string representing one) to be interpreted</span>
+<span class="sd">            as a matrix. Must have a dimensionality of either one or two.</span>
+
+<span class="sd">        array_error_name : str, optional</span>
+<span class="sd">            Name of the array to be used in error messages, by default an empty</span>
+<span class="sd">            string.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            Returns a floating-point Numpy ndarray with 2 dimensions.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If the input cannot be converted to a floating-point ndarray</span>
+<span class="sd">            or contains complex numbers.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the input object has dimensionality higher than 2;</span>
+<span class="sd">            if contains NaN or infinite values or if the string contains</span>
+<span class="sd">            an invalid expression.</span>
+<span class="sd">        SyntaxError</span>
+<span class="sd">            If the input is entered by a string with a syntax error.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        to_array : Convert input to a floating-point ndarray.</span>
+<span class="sd">    """</span>
+
+    <span class="n">mtx</span> <span class="o">=</span> <span class="n">to_array</span><span class="p">(</span><span class="n">mtx</span><span class="p">,</span> <span class="n">array_error_name</span><span class="o">=</span><span class="n">array_error_name</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">mtx</span><span class="o">.</span><span class="n">ndim</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">mtx</span> <span class="o">=</span> <span class="n">mtx</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">mtx</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"In </span><span class="si">{</span><span class="n">item_summary_for_error</span><span class="p">(</span><span class="n">mtx</span><span class="p">,</span><span class="w"> </span><span class="n">array_error_name</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+                         <span class="sa">f</span><span class="s2">"expected a matrix of dimension equal or lower than "</span>
+                         <span class="sa">f</span><span class="s2">"two, got ndim=</span><span class="si">{</span><span class="n">mtx</span><span class="o">.</span><span class="n">ndim</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">mtx</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

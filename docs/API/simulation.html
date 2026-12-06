@@ -1,0 +1,259 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Output file" href="output_file.html" />
+    <link rel="prev" title="Get matrices" href="matrices/get_matrices.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">Friedkin Johnsen</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="opinion_models/opinion_models.html">Opinion Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="matrices/matrix_functions.html">Matrix Functions</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#run-single-simulation">Run single simulation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#friedkin_johnsen.simulation.run_simulation"><code class="docutils literal notranslate"><span class="pre">run_simulation()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#run-simulations-in-parallel">Run simulations in parallel</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#friedkin_johnsen.simulation.run_simulations_parallel"><code class="docutils literal notranslate"><span class="pre">run_simulations_parallel()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="output_file.html">Output file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="handle_config_file.html">Handle configuration file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="error_messages.html">Error messages</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">Friedkin Johnsen</a></li>
+      <li class="breadcrumb-item active">Simulation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/API/simulation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-friedkin_johnsen.simulation">
+<span id="simulation"></span><h1>Simulation<a class="headerlink" href="#module-friedkin_johnsen.simulation" title="Link to this heading"></a></h1>
+<p>Opinion dynamics simulation module.</p>
+<p>Functions responsible to run the simulations of the opinion model:
+the specific model is chosen according to the susceptibility matrix
+provided, while the matrices are taken from a configuration file.</p>
+<p class="rubric">Functions</p>
+<dl class="simple">
+<dt>run_simulation</dt><dd><p>Runs a single simulation and returns the recorded opinion snapshots.</p>
+</dd>
+<dt>run_simulations_parallel</dt><dd><p>Runs several independent simulations of the same configuration
+in parallel.</p>
+</dd>
+</dl>
+<section id="run-single-simulation">
+<h2>Run single simulation<a class="headerlink" href="#run-single-simulation" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.simulation.run_simulation">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.simulation.</span></span><span class="sig-name descname"><span class="pre">run_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'matrix_config.json'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Path.cwd()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10_000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">snapshot_freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/friedkin_johnsen/simulation.html#run_simulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.simulation.run_simulation" title="Link to this definition"></a></dt>
+<dd><p>Runs an opinion dynamics simulation.</p>
+<div class="line-block">
+<div class="line">Loads the matrices from the configuration file and uses either</div>
+<div class="line">De Groot or the Friedkin-Johnsen model to calculate their</div>
+<div class="line">opinion evolution.</div>
+<div class="line">The model is chosen according to the susceptibility matrix:</div>
+<div class="line">- if every node has susceptibility=1, a De Groot model is used;</div>
+<div class="line">- otherwise it defaults to Friedkin-Johnsen.</div>
+</div>
+<div class="line-block">
+<div class="line">Returns a dictionary that connects the parameter numbers (k) to the</div>
+<div class="line">respective opinion vector (x(k)), snapshots of the evolution taken</div>
+<div class="line">according to the intervals specified in ‘snapshot_freq’.</div>
+<div class="line">The first and the last iterations (k=0 and highest k reached) will be</div>
+<div class="line">collected regardless.</div>
+<div class="line">The highest k reachable is given by ‘steps’, but the simulation can</div>
+<div class="line">halt sooner if certain conditions are verified.</div>
+<div class="line">See OpinionModel’s “simulate” for more details.</div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config_file</strong> (<em>str</em><em>, </em><em>default=&quot;matrix_config.json&quot;</em>) – Name of the JSON configuration file used to obtain the matrices.</p></li>
+<li><p><strong>directory</strong> (<em>Path</em><em>, </em><em>default=Path.cwd</em><em>(</em><em>)</em>) – Directory of the configuration file.</p></li>
+<li><p><strong>tol</strong> (<em>float</em><em>, </em><em>default=1e-10</em>) – Tolerance in the comparison between floating values
+(e.g. comparison between the susceptibility values and ‘1’
+to discern the correct module or comparisons during the
+simulation).</p></li>
+<li><p><strong>steps</strong> (<em>int</em><em>, </em><em>default = 10_000</em>) – Number of steps that the model gets forwarded to, bar
+preemptive stop due to fulfillment of either the criteria.
+Required to be non-negative.</p></li>
+<li><p><strong>snapshot_freq</strong> (<em>int</em><em> | </em><em>None</em><em>, </em><em>default = None</em>) – Number of iterations between consecutive ‘extra’ snapshots
+other than the first (k=0) and the last reached (k=steps,
+if not interrupted).
+Required to be either a positive int or None: in the latter
+case, no ‘extra’ snapshots will be ever taken.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The snapshots recorded by the model’s ‘simulate’ method.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If ‘tol’ input isn’t of float type.</p></li>
+<li><p><strong>ValueError</strong> – If ‘tol’ input is negative.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="opinion_models/base_model.html#friedkin_johnsen.opinion_models.base_model.OpinionModel" title="friedkin_johnsen.opinion_models.base_model.OpinionModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpinionModel</span></code></a></dt><dd><p>abstract class containing the ‘simulate’ method.</p>
+</dd>
+</dl>
+<p><a class="reference internal" href="opinion_models/de_groot.html#friedkin_johnsen.opinion_models.de_groot.DeGrootModel" title="friedkin_johnsen.opinion_models.de_groot.DeGrootModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeGrootModel</span></code></a>, <a class="reference internal" href="opinion_models/friedkin_johnsen.html#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel" title="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FJModel</span></code></a></p>
+</div>
+</dd></dl>
+
+</section>
+<section id="run-simulations-in-parallel">
+<h2>Run simulations in parallel<a class="headerlink" href="#run-simulations-in-parallel" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.simulation.run_simulations_parallel">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.simulation.</span></span><span class="sig-name descname"><span class="pre">run_simulations_parallel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">no_simulations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'matrix_config.json'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Path.cwd()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10_000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">snapshot_freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/friedkin_johnsen/simulation.html#run_simulations_parallel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.simulation.run_simulations_parallel" title="Link to this definition"></a></dt>
+<dd><p>Runs several opinion dynamics simulations in parallel.</p>
+<p>Every simulation is based on the same configuration file but has an
+independent seed, so the deterministic elements fixed by the users will
+be common to all runs but the rng sampling will be different.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>no_simulations</strong> (<em>int</em><em>, </em><em>default=1</em>) – Number of simulations to run.</p></li>
+<li><p><strong>num_processes</strong> (<em>int</em><em>, </em><em>default=4</em>) – Number of worker processes in the pool.</p></li>
+<li><p><strong>config_file</strong> (<em>str</em><em>, </em><em>default=&quot;matrix_config.json&quot;</em>) – Name of the JSON configuration file passed to each simulation.</p></li>
+<li><p><strong>directory</strong> (<em>Path</em><em>, </em><em>default=Path.cwd</em><em>(</em><em>)</em>) – Directory of the configuration file.</p></li>
+<li><p><strong>tol</strong> (<em>float</em><em>, </em><em>default=1e-10</em>) – Tolerance in the comparison between floating values in the
+simulations (see ‘run_simulation’).</p></li>
+<li><p><strong>steps</strong> (<em>int</em><em>, </em><em>default = 10_000</em>) – Number of steps that the model gets forwarded to, bar
+preemptive stop due to fulfillment of specific criteria.
+Required to be non-negative.</p></li>
+<li><p><strong>snapshot_freq</strong> (<em>int</em><em> | </em><em>None</em><em>, </em><em>default = None</em>) – Number of iterations between consecutive ‘extra’ snapshots
+other than the first (k=0) and the last reached (k=steps,
+if not interrupted).
+Required to be either a positive int or None: in the latter
+case, no ‘extra’ snapshots will be ever taken.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A list containing all the simulations’ results.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If ‘no_simulations’ or ‘num_processes’ is not an integer.</p></li>
+<li><p><strong>ValueError</strong> – If ‘no_simulations’ or ‘num_processes’ is less than 1.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#friedkin_johnsen.simulation.run_simulation" title="friedkin_johnsen.simulation.run_simulation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_simulation</span></code></a></dt><dd><p>runs a single simulation.</p>
+</dd>
+</dl>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="matrices/get_matrices.html" class="btn btn-neutral float-left" title="Get matrices" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="output_file.html" class="btn btn-neutral float-right" title="Output file" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

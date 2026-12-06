@@ -1,0 +1,227 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>friedkin_johnsen.error_messages &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../API/modules.html">Friedkin Johnsen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">friedkin_johnsen.error_messages</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for friedkin_johnsen.error_messages</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" Helpers to succintly represent objects in error messages.</span>
+
+<span class="sd">    This module provides a way to keep an object's representation short and</span>
+<span class="sd">    readable in error messages, even when working with large objects.</span>
+
+<span class="sd">    .. rubric:: Functions</span>
+
+<span class="sd">    truncate_item_for_error</span>
+<span class="sd">        Truncates the string representation of an item, omitting its central</span>
+<span class="sd">        part when it exceeds a maximum number of characters.</span>
+
+<span class="sd">    item_summary_for_error</span>
+<span class="sd">        Summarizes an item and with its truncated form, type and name</span>
+<span class="sd">        (optional).</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<div class="viewcode-block" id="truncate_item_for_error">
+<a class="viewcode-back" href="../../API/error_messages.html#friedkin_johnsen.error_messages.truncate_item_for_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">truncate_item_for_error</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+                            <span class="n">max_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">70</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""" Truncate the string representation of an item for use in error</span>
+<span class="sd">        messages.</span>
+
+<span class="sd">        If the string representation of the item contains more characters than</span>
+<span class="sd">        the 'max_length' argument dictates, its central part is omitted to</span>
+<span class="sd">        avoid unwieldy output on the terminal.</span>
+<span class="sd">        'max length' can range between 5 and the item's actual character size.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        item : any</span>
+<span class="sd">            Object that will have its string representation limited</span>
+<span class="sd">            in characters.</span>
+
+<span class="sd">        max_length : int, default=70</span>
+<span class="sd">            Maximum lenght of the string representation.</span>
+<span class="sd">            Its value is clamped between 5 and the item's actual</span>
+<span class="sd">            character size.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            The final string representation of "item" contained within</span>
+<span class="sd">            "max_length" characters.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If the 'max_length' argument is not an integer.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If 'max_length' is either infinite or nan.</span>
+
+<span class="sd">        Note</span>
+<span class="sd">        ----</span>
+<span class="sd">        In case of lengthy structures, it's possible that important cues</span>
+<span class="sd">        might be lost in the truncation process</span>
+<span class="sd">        (e.g. complex numbers might not show the "+/-" symbol separating</span>
+<span class="sd">        the real and imaginary parts).</span>
+<span class="sd">        """</span>
+
+    <span class="n">str_item</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">max_length</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">)):</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">max_length</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span> <span class="o">|</span> <span class="nb">complex</span><span class="p">))</span> <span class="ow">and</span>
+                <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">max_length</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"max_length must be a finite value, "</span>
+                             <span class="s2">"not infinite or nan."</span><span class="p">)</span>
+
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_length = </span><span class="si">{</span><span class="n">max_length</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">max_length</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+                        <span class="s2">"instead of an integer."</span><span class="p">)</span>
+
+    <span class="n">max_length</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_length</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">str_item</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">str_item</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_length</span><span class="p">:</span>
+        <span class="c1"># subtract three characters to make up for the three dots in the middle</span>
+        <span class="n">half</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_length</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="n">str_item</span> <span class="o">=</span> <span class="n">str_item</span><span class="p">[:</span><span class="n">half</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"..."</span> <span class="o">+</span> <span class="n">str_item</span><span class="p">[</span><span class="o">-</span><span class="n">half</span><span class="p">:]</span>
+
+    <span class="k">return</span> <span class="n">str_item</span></div>
+
+
+
+<div class="viewcode-block" id="item_summary_for_error">
+<a class="viewcode-back" href="../../API/error_messages.html#friedkin_johnsen.error_messages.item_summary_for_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_summary_for_error</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">item_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""" Create a summary of an item for use in error messages.</span>
+
+<span class="sd">        The summary is a string representation of the item, truncated to a</span>
+<span class="sd">        maximum length of 70 characters, and optionally includes the name of</span>
+<span class="sd">        the item.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        item : any</span>
+<span class="sd">            Object that will have its string representation summarized.</span>
+
+<span class="sd">        item_name : str, default=""</span>
+<span class="sd">            Name of the item to be included in the summary, default is</span>
+<span class="sd">            an empty string.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            A summary string representation of "item" with optional name</span>
+<span class="sd">            included.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        ~friedkin_johnsen.error_messages.truncate_item_for_error : function</span>
+<span class="sd">            that truncates the string representation.</span>
+<span class="sd">    """</span>
+
+    <span class="n">truncated_item</span> <span class="o">=</span> <span class="n">truncate_item_for_error</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">item_name</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">item_name</span><span class="p">)</span><span class="si">}</span><span class="s2">' (</span><span class="si">{</span><span class="n">truncated_item</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">truncated_item</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

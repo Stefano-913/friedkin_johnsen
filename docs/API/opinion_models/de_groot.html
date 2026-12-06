@@ -1,0 +1,381 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De Groot &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Friedkin-Johnsen" href="friedkin_johnsen.html" />
+    <link rel="prev" title="Base opinion model" href="base_model.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Friedkin Johnsen</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="opinion_models.html">Opinion Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="base_model.html">Base opinion model</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">De Groot</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#class">Class</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#methods">Methods</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="friedkin_johnsen.html">Friedkin-Johnsen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../matrices/matrix_functions.html">Matrix Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../simulation.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../output_file.html">Output file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../handle_config_file.html">Handle configuration file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../error_messages.html">Error messages</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Friedkin Johnsen</a></li>
+          <li class="breadcrumb-item"><a href="opinion_models.html">Opinion Models</a></li>
+      <li class="breadcrumb-item active">De Groot</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/API/opinion_models/de_groot.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="de-groot">
+<h1>De Groot<a class="headerlink" href="#de-groot" title="Link to this heading"></a></h1>
+<section id="class">
+<h2>Class<a class="headerlink" href="#class" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.opinion_models.de_groot.</span></span><span class="sig-name descname"><span class="pre">DeGrootModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">adjacency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prejudice</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/de_groot.html#DeGrootModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="base_model.html#friedkin_johnsen.opinion_models.base_model.OpinionModel" title="friedkin_johnsen.opinion_models.base_model.OpinionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpinionModel</span></code></a></p>
+<p>Class that represents a De Groot continuous opinion model, that
+models the evolution and spreading of opinions
+inside a population of agents/users.</p>
+<p>At its core, the model is comprised of two elements:</p>
+<ul class="simple">
+<li><p>an adjacency matrix W, that describes the relationships
+amongst the users;</p></li>
+<li><p>a prejudice (or opinion) vector X, that describes the
+opinions of the individual users as numerical values on a
+continuous slider ([0,1]).</p></li>
+</ul>
+<p>The evolution of the opinions of the users is hence calculated
+as a simple multiplication between vector and matrix:</p>
+<div class="math notranslate nohighlight">
+\[X(k+1) = W X(k)\]</div>
+<p>with k evolution parameter of the system.</p>
+<p>The adjacency matrix is required to have non-negative entries,
+be squared and be stochastic.</p>
+<p>While usually the users’ opinions don’t have mathematical
+boundaries, here they will instead be limited to a [0,1] interval.
+Moreover, to simulate the indipendent evolution of multiple topics
+at once, the prejudice vector simply becomes a matrix of size
+(no_users, no_topics) with unchanged evolution formula.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<dl class="simple">
+<dt>Input will not be validated thoroughly</dt><dd><p>Matrices are expected to already be validated through
+<a class="reference internal" href="../matrices/get_matrices.html#friedkin_johnsen.get_matrices.get_matrices" title="friedkin_johnsen.get_matrices.get_matrices"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_matrices()</span></code></a>.</p>
+</dd>
+</dl>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>adjacency</strong> (<em>csr_array</em>) – Adjacency matrix used by the model, assumed to have non-negative
+values, be squared and be stochastic.</p></li>
+<li><p><strong>prejudice</strong> (<em>np.ndarray</em>) – Starting opinions used by the model, expected to be confined in the
+[0,1] numeric interval. To simulate the indipendent evolution of
+multiple topics at once, the prejudice vector can become a
+matrix of size (no_users, no_topics).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>TypeError</strong> – If either adjacency or prejudice aren’t of their respective
+    expected type (csr_array or np.ndarray respectively).</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.adjacency">
+<span class="sig-name descname"><span class="pre">adjacency</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.adjacency" title="Link to this definition"></a></dt>
+<dd><p>Adjacency matrix used by the model, with non-negative values and
+stochastic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>csr_array</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.prejudice">
+<span class="sig-name descname"><span class="pre">prejudice</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.prejudice" title="Link to this definition"></a></dt>
+<dd><p>Starting opinions used by the model, confined in the
+[0,1] numeric interval.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.eigenvalues">
+<span class="sig-name descname"><span class="pre">eigenvalues</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.eigenvalues" title="Link to this definition"></a></dt>
+<dd><p>Eigenvalues of the adjacency matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray[float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.convergence_rate">
+<span class="sig-name descname"><span class="pre">convergence_rate</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.convergence_rate" title="Link to this definition"></a></dt>
+<dd><p>Rate of convergence of the model to the limit solution, comprised
+between 0 and 1 (if the convergence rate is =1, the model
+never converges).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="methods">
+<h2>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h2>
+<dl class="py method">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent">
+<span class="sig-prename descclassname"><span class="pre">DeGrootModel.</span></span><span class="sig-name descname"><span class="pre">is_convergent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/de_groot.html#DeGrootModel.is_convergent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent" title="Link to this definition"></a></dt>
+<dd><p>Calculates if the De Groot model is convergent;
+characteristic achieved if and only if λ = 1, guaranteed
+by the stochasticity, is the only one of the adjacency
+matrix on the unit circle: {λ ∈ C : |λ| = 1}.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tol</strong> (<em>float</em><em>, </em><em>default = 1e-10</em>) – Error tolerance to decide whether or not an eigenvalue
+belongs on the circle or not (required to be non-negative).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>TypeError</strong> – If ‘tol’ input isn’t of float type.</p></li>
+<li><p><strong>ValueError</strong> – If ‘tol’ input is negative.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">References</p>
+<p>Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan,
+“Opinion Dynamics: A Comprehensive Overview”, page 23.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_there_consensus">
+<span class="sig-prename descclassname"><span class="pre">DeGrootModel.</span></span><span class="sig-name descname"><span class="pre">is_there_consensus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10e-10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/de_groot.html#DeGrootModel.is_there_consensus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_there_consensus" title="Link to this definition"></a></dt>
+<dd><p>Calculates if the De Groot model’s final equilibrium is in a
+state of consensus.
+The corresponding mathematical condition is the simplicity
+(algebraic multeplicity of one) of the eigenvalue λ=1, whose
+existence is guaranteed by the stochasticity of the
+adjacency matrix.</p>
+<p>[ A convergence test is performed first, as without it consensus
+is ill-defined. ]</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tol</strong> (<em>float</em><em>, </em><em>default = 1e-10</em>) – Error tolerance to decide whether or not an eigenvalue
+is close to “1” (required to be non-negative).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>TypeError</strong> – If ‘tol’ input isn’t of float type.</p></li>
+<li><p><strong>ValueError</strong> – If ‘tol’ input is negative.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent" title="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_convergent</span></code></a></p>
+</div>
+<p class="rubric">References</p>
+<p>Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan,
+“Opinion Dynamics: A Comprehensive Overview”, page 23.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.calculate_limit_solution">
+<span class="sig-prename descclassname"><span class="pre">DeGrootModel.</span></span><span class="sig-name descname"><span class="pre">calculate_limit_solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/de_groot.html#DeGrootModel.calculate_limit_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.calculate_limit_solution" title="Link to this definition"></a></dt>
+<dd><p>Calculates the limit solution of a De Groot model, after checking
+in advance for both its convergence and potential of reaching
+consensus.</p>
+<p>If the model is either non convergent or unable to reach consensus,
+the function simply returns ‘None’.</p>
+<p>The formula used to calculate the limit solution, applicable only
+in case of consensus (uniform final opinion, ‘c’) is the following:</p>
+<div class="math notranslate nohighlight">
+\[c = &lt;w, x_0&gt;\]</div>
+<p>with <span class="math notranslate nohighlight">\(x_{0}\)</span> starting opinions and ‘w’ the normalized left
+eigenvector of the adjacency matrix associated with the λ=1
+eigenvalue.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tol</strong> (<em>float</em><em>, </em><em>default = 1e-10</em>) – Error tolerance to decide the closeness of a value to “1” for
+both the test of convergence (compares eigenvalue magnitude
+to the unit circle’s radiud) and the test of consensus
+(compares eigenvalues to one).
+Required to be non-negative.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>limit solution</strong> – If there is no convergence or consensus, None is returned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray | None</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If ‘tol’ input isn’t of float type.</p></li>
+<li><p><strong>ValueError</strong> – If ‘tol’ input is negative or if the limit solution indicates
+    a wrong input in the model (the user opinions in the limit
+    aren’t in the [0,1] interval).</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent" title="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_convergent</span></code></a>, <a class="reference internal" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_there_consensus" title="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_there_consensus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_there_consensus</span></code></a></p>
+</div>
+<p class="rubric">References</p>
+<p>Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan;
+“Opinion Dynamics: A Comprehensive Overview”, page 23.</p>
+<p>Yucheng Dong, Zhaogang Ding, Gang Kou;
+“Social Network DeGroot Model”, theorem 1.3 at page 7.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">DeGrootModel.</span></span><span class="sig-name descname"><span class="pre">convergence_rate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span></dt>
+<dd><p>Calculates the convergence rate of a De Groot model,
+that corresponds to the absolute value of the second
+highest eigenvalue <span class="math notranslate nohighlight">\(λ_{2}\)</span> (in module).</p>
+<p>The convergence speed can then be expressed as:</p>
+<div class="math notranslate nohighlight">
+\[|x^* - x(k)| &lt;= D|λ_{2}|^k, \qquad k \to \infty\]</div>
+<p>where x* is the limit_solution, x(k) is the current
+iteration of the opinion vector and D is a constant &gt;=0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>convergence rate (<span class="math notranslate nohighlight">\(|λ_{2}|\)</span>): float within 0 and 1
+Note that a convergence rate of ‘1’ is to be interpreted
+as the model never converging.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If the calculated convergence rate isn’t in the [0,1] interval.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent" title="friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_convergent</span></code></a></p>
+</div>
+<p class="rubric">References</p>
+<p>Yucheng Dong, Zhaogang Ding, Gang Kou;
+“Social Network DeGroot Model”, theorem 1.4 at page 7.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="base_model.html" class="btn btn-neutral float-left" title="Base opinion model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="friedkin_johnsen.html" class="btn btn-neutral float-right" title="Friedkin-Johnsen" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

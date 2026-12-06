@@ -1,0 +1,587 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>friedkin_johnsen.opinion_models.friedkin_johnsen &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../API/modules.html">Friedkin Johnsen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">friedkin_johnsen.opinion_models.friedkin_johnsen</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for friedkin_johnsen.opinion_models.friedkin_johnsen</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" Friedkin-Johnsen continuous opinion model.</span>
+
+<span class="sd">    This module implements the Friedkin-Johnsen model of opinion dynamics,</span>
+<span class="sd">    where the opinion of each user is calculated as a combination of the</span>
+<span class="sd">    weighted average of the opinions of its neighbours and their own prejudice.</span>
+
+<span class="sd">    Classes</span>
+<span class="sd">    -------</span>
+<span class="sd">    FJModel</span>
+<span class="sd">        Friedkin-Johnsen model ( X(k+1) = ΛW X(k) + (I - Λ)u ), with methods</span>
+<span class="sd">        to check for convergence, asymptotic stability and consensus as well</span>
+<span class="sd">        as compute the limit solution, the P-dependent users and the</span>
+<span class="sd">        convergence rate.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    OpinionModel : base class for opinion models.</span>
+<span class="sd">    DeGrootModel : Special case of the FJ model with Λ = I (no prejudice).</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">csr_array</span><span class="p">,</span> <span class="n">dia_array</span><span class="p">,</span> <span class="n">eye_array</span><span class="p">,</span> <span class="n">linalg</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.base_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpinionModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.de_groot</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeGrootModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..matrix_funcs.matrix_check</span><span class="w"> </span><span class="kn">import</span> <span class="n">highest_eigenvalues</span>
+
+
+<div class="viewcode-block" id="FJModel">
+<a class="viewcode-back" href="../../../API/opinion_models/friedkin_johnsen.html#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FJModel</span><span class="p">(</span><span class="n">OpinionModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">""" Class that represents a Friedkin-Johnsen continuous opinion model,</span>
+<span class="sd">        that tries to represent the evolution and spreading of opinions</span>
+<span class="sd">        inside a population of agents/users.</span>
+
+<span class="sd">        At its core, the model is comprised of three elements:</span>
+
+<span class="sd">        -   an adjacency matrix W, that describes the relationships</span>
+<span class="sd">            amongst the users;</span>
+<span class="sd">        -   a prejudice (or opinion) vector X, that describes the</span>
+<span class="sd">            opinions of the individual users as numerical values on a</span>
+<span class="sd">            continuous slider ([0,1]);</span>
+<span class="sd">        -   a susceptibility matrix lambda (Λ), that for each user weights</span>
+<span class="sd">            the opinion of the neighbourhood with its own prejudice using</span>
+<span class="sd">            values comprised in the [0, 1] interval (total stubborness and</span>
+<span class="sd">            no opinion inertia respectively).</span>
+<span class="sd">            Sometimes the opposite concept is used, the "stubborness" of a</span>
+<span class="sd">            node, calculated as I-Λ.</span>
+
+<span class="sd">        The evolution of the opinions of the users is hence calculated</span>
+<span class="sd">        using the following formula:</span>
+
+<span class="sd">        .. math::</span>
+<span class="sd">            X(k+1) = Λ W X(k) + (I-Λ)u</span>
+
+<span class="sd">        with</span>
+<span class="sd">            - k evolution parameter,</span>
+<span class="sd">            - Λ susceptibility matrix,</span>
+<span class="sd">            - W adjacency matrix,</span>
+<span class="sd">            - X current user opinion vector,</span>
+<span class="sd">            - u prejudice vector.</span>
+
+<span class="sd">        The adjacency matrix is required to have non-negative entries</span>
+<span class="sd">        and be stochastic and, while the users' opinions don't usually have</span>
+<span class="sd">        mathematical boundaries, they will instead be limited to a [0,1]</span>
+<span class="sd">        interval.</span>
+
+<span class="sd">        .. warning::</span>
+
+<span class="sd">            Input will not be validated thoroughly</span>
+<span class="sd">                Matrices are expected to already be validated through</span>
+<span class="sd">                :func:`~friedkin_johnsen.get_matrices.get_matrices`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        adjacency : csr_array</span>
+<span class="sd">            Adjacency matrix used by the model, assumed to have non-negative</span>
+<span class="sd">            values comprised within the [0, 1] interval and be stochastic.</span>
+
+<span class="sd">        prejudice : np.ndarray</span>
+<span class="sd">            Starting opinions used by the model, expected to be confined in the</span>
+<span class="sd">            [0,1] numeric interval.</span>
+
+<span class="sd">        susceptibility : dia_array</span>
+<span class="sd">            Diagonal matrix that for each user indicates how much weight their</span>
+<span class="sd">            heigbours' opinions have in respect to their own prejudice.</span>
+<span class="sd">            The values are expected to be in the [0, 1] range.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If either adjacency, prejudice or susceptibility aren't of their</span>
+<span class="sd">            respective expected type (csr_array or np.ndarray respectively).</span>
+
+<span class="sd">        Attributes</span>
+<span class="sd">        ----------</span>
+<span class="sd">        adjacency : csr_array</span>
+<span class="sd">            Adjacency matrix used by the model, with non-negative values and</span>
+<span class="sd">            stochastic.</span>
+
+<span class="sd">        prejudice : np.ndarray</span>
+<span class="sd">            Starting opinions used by the model, confined in the</span>
+<span class="sd">            [0,1] numeric interval.</span>
+
+<span class="sd">        susceptibility : dia_array</span>
+<span class="sd">            Diagonal matrix that for each user indicates how much weight their</span>
+<span class="sd">            heigbours' opinions have in respect to their own prejudice.</span>
+<span class="sd">            The values are expected to be in the [0, 1] range.</span>
+
+<span class="sd">        eigenvalues : np.ndarray[float]</span>
+<span class="sd">            Eigenvalues of the adjacency matrix.</span>
+
+<span class="sd">        convergence_rate : float</span>
+<span class="sd">            Rate of convergence of the model to the limit solution, comprised</span>
+<span class="sd">            between 0 and 1 (if the convergence rate is =1, the model</span>
+<span class="sd">            never converges).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
+                 <span class="n">adjacency</span><span class="p">:</span> <span class="n">csr_array</span><span class="p">,</span>
+                 <span class="n">prejudice</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                 <span class="n">susceptibility</span><span class="p">:</span> <span class="n">dia_array</span><span class="p">):</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">adjacency</span><span class="p">,</span> <span class="n">prejudice</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">susceptibility</span><span class="p">,</span> <span class="n">dia_array</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Susceptibility matrix is of "</span>
+                            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">susceptibility</span><span class="p">)</span><span class="si">}</span><span class="s2"> type, "</span>
+                            <span class="s2">"expected 'dia_array'."</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span> <span class="o">=</span> <span class="n">susceptibility</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Evolution step of the Friedkin-Johnsen model:</span>
+<span class="sd">                X(k+1) = Λ W X(k) + (I - Λ) u   with Λ susceptibility matrix,</span>
+<span class="sd">                                                W adjacency matrix,</span>
+<span class="sd">                                                X(k) user opinion vector</span>
+<span class="sd">                                                and u prejudice vector.</span>
+
+<span class="sd">            The formula is rewritten to favour optimization as:</span>
+<span class="sd">                X(k+1) = A X(k) + B     with A = Λ W and B = (I - Λ) u,</span>
+<span class="sd">                                        cached under the attributes</span>
+<span class="sd">                                        '_influence matrix' and</span>
+<span class="sd">                                        '_prejudice_term' respectively.</span>
+
+<span class="sd">            Params</span>
+<span class="sd">            ------</span>
+<span class="sd">            X : np.ndarray</span>
+<span class="sd">                Current opinion.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            X(k+1) : np.ndarray</span>
+<span class="sd">                The next step in the simulation</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan,</span>
+<span class="sd">            "Opinion Dynamics: A Comprehensive Overview",</span>
+<span class="sd">            section 2.3.2 at page 14.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_influence_matrix"</span><span class="p">)</span> <span class="ow">or</span>
+                <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_prejudice_term"</span><span class="p">)):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_influence_matrix</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span> <span class="o">@</span>
+                                      <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span><span class="p">)</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_prejudice_term</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span> <span class="o">-</span>
+                                    <span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span><span class="p">)</span>
+
+        <span class="n">A</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_influence_matrix</span>
+        <span class="n">B</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prejudice_term</span>
+
+        <span class="k">return</span> <span class="n">A</span> <span class="o">@</span> <span class="n">X</span> <span class="o">+</span> <span class="n">B</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dependent_users</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Returns a mask that indicates "P-dependent" users of the model, the</span>
+<span class="sd">            set of users comprised of both the agents that have</span>
+<span class="sd">            susceptibility &lt;1 and those who are influenced by them.</span>
+
+<span class="sd">            The calculation is performed once (then cached) by starting from</span>
+<span class="sd">            the susceptible nodes and gradually spreading the property along</span>
+<span class="sd">            the edges until it no longer adds any new user.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            P-dependent users : np.ndarray[bool]</span>
+
+<span class="sd">            Notes</span>
+<span class="sd">            -----</span>
+<span class="sd">            If the P-dependent users mask is comprised exclusively of zeros,</span>
+<span class="sd">            the model falls back into the De Groot case.</span>
+<span class="sd">            """</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_dependent_users"</span><span class="p">):</span>
+            <span class="n">dep_users</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">1</span>
+
+            <span class="n">new_dep_users</span> <span class="o">=</span> <span class="n">dep_users</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="k">while</span> <span class="p">(</span><span class="n">new_dep_users</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+
+                <span class="n">frontier_dep_users</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span> <span class="o">@</span> <span class="n">new_dep_users</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+                <span class="n">new_dep_users</span> <span class="o">=</span> <span class="n">frontier_dep_users</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">dep_users</span>
+                <span class="n">dep_users</span> <span class="o">=</span> <span class="n">dep_users</span> <span class="o">|</span> <span class="n">new_dep_users</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">_dependent_users</span> <span class="o">=</span> <span class="n">dep_users</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dependent_users</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_lambda_W_spectral_radius</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Returns the spectral radius of the matrix multiplication between</span>
+<span class="sd">            the susceptibility (Λ) and the adjacency (W) matrices.</span>
+<span class="sd">            (calculated once, then cached)</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            float</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_spectral_radius"</span><span class="p">):</span>
+            <span class="n">Λ_W</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span><span class="p">)</span><span class="o">.</span><span class="n">tocsc</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_spectral_radius</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span>
+                <span class="n">highest_eigenvalues</span><span class="p">(</span><span class="n">Λ_W</span><span class="p">,</span> <span class="n">no_eigens</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_spectral_radius</span>
+
+<div class="viewcode-block" id="FJModel.is_asympt_stable">
+<a class="viewcode-back" href="../../../API/opinion_models/friedkin_johnsen.html#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_asympt_stable">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_asympt_stable</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Checks for the asymptotic stability of the model.</span>
+<span class="sd">            The check consists in the evaluation of the spectral</span>
+<span class="sd">            radius of the matrix product between the susceptibility</span>
+<span class="sd">            matrix and the adjacency matrix (ΛW), required to be</span>
+<span class="sd">            &lt;1 for convergence.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            bool</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Anton V.Proskurnikova, Roberto Tempo;</span>
+<span class="sd">            "A Tutorial on Modeling and Analysis of Dynamic Social</span>
+<span class="sd">            Networks. Part I", page 14 section 6.1.</span>
+<span class="sd">            """</span>
+        <span class="c1"># For this, to check the non-singularity of the matrix, the</span>
+        <span class="c1"># spectral radius of ΛW is evaluated (sufficient condition).</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_lambda_W_spectral_radius</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">and</span>
+                <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_lambda_W_spectral_radius</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="FJModel.is_convergent">
+<a class="viewcode-back" href="../../../API/opinion_models/friedkin_johnsen.html#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_convergent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Checks for the convergence of the model.</span>
+<span class="sd">            Condition sufficient for convergence is the P-dependency</span>
+<span class="sd">            of all users; but were this not the case the convergence</span>
+<span class="sd">            of the De Groot graph comprised of the remaining P-indipendent</span>
+<span class="sd">            users is evaluated.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            bool</span>
+
+<span class="sd">            See Also</span>
+<span class="sd">            --------</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.dependent_users</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Anton V.Proskurnikova, Roberto Tempo;</span>
+<span class="sd">            "A Tutorial on Modeling and Analysis of Dynamic Social</span>
+<span class="sd">            Networks. Part I", page 14 section 6.1 (theorem 21).</span>
+<span class="sd">            """</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dependent_users</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_users</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="n">ind_users</span> <span class="o">=</span> <span class="o">~</span><span class="bp">self</span><span class="o">.</span><span class="n">dependent_users</span>
+        <span class="n">sub_degroot_adjacency</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span><span class="p">[</span><span class="n">ind_users</span><span class="p">][:,</span> <span class="n">ind_users</span><span class="p">]</span>
+        <span class="n">sub_degroot_prejudice</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span><span class="p">[</span><span class="n">ind_users</span><span class="p">]</span>
+
+        <span class="n">independent_model</span> <span class="o">=</span> <span class="n">DeGrootModel</span><span class="p">(</span><span class="n">sub_degroot_adjacency</span><span class="p">,</span>
+                                         <span class="n">sub_degroot_prejudice</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">independent_model</span><span class="o">.</span><span class="n">is_convergent</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_simplified_limit_solution</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""" Calculates the simplified limit solution of a Friedkin-Johnsen</span>
+<span class="sd">            model in the case each one of its users is P-dependent.</span>
+<span class="sd">            This alone is a sufficient condition for asymptotic stability,</span>
+<span class="sd">            as it guarantees spectral radius of ΛW to be lower than 1.</span>
+
+<span class="sd">            The theoretical formula used to estimate the equilibrium of the</span>
+<span class="sd">            system is hence described by:</span>
+<span class="sd">                X(k-&gt;inf) = (I - Λ W)⁻¹ * (I - Λ)u  with Λ susceptibility,</span>
+<span class="sd">                                                    W adjacency</span>
+<span class="sd">                                                    and u prejudice matrices</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            limit solution : np.ndarray | None</span>
+
+<span class="sd">            Raises</span>
+<span class="sd">            ------</span>
+<span class="sd">            ValueError</span>
+<span class="sd">                If (I - Λ W) is singular and hence not invertible, which</span>
+<span class="sd">                happens if there are P-indipendent nodes and the formula</span>
+<span class="sd">                would not be applicable.</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;</span>
+<span class="sd">            "Opinion evolution in time-varying social influence networks</span>
+<span class="sd">            with prejudiced agents", page 3 section 3.</span>
+
+<span class="sd">            Anton V.Proskurnikova, Roberto Tempo;</span>
+<span class="sd">            "A Tutorial on Modeling and Analysis of Dynamic Social</span>
+<span class="sd">            Networks. Part I", page 14 section 6.1 (theorem 21).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dependent_users</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_users</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Applied simplified formula for Friedkin-"</span>
+                               <span class="s2">"Johnsen model limit solution in the wrong "</span>
+                               <span class="s2">"context: not all nodes are P-dependent."</span><span class="p">)</span>
+
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span>
+        <span class="n">Λ</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span>
+
+        <span class="n">I_matrix</span> <span class="o">=</span> <span class="n">eye_array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">no_users</span><span class="p">)</span>
+        <span class="n">Λ_W</span> <span class="o">=</span> <span class="n">Λ</span> <span class="o">@</span> <span class="n">W</span><span class="o">.</span><span class="n">tocsc</span><span class="p">()</span>
+        <span class="n">A</span> <span class="o">=</span> <span class="n">I_matrix</span> <span class="o">-</span> <span class="n">Λ_W</span>
+
+        <span class="c1"># In efficiency's interest, the problem gets changed</span>
+        <span class="c1"># from X = (I - Λ W)⁻¹ * (I - Λ)u to the</span>
+        <span class="c1"># solution of the lin.eq. (I - Λ W)X =(I - Λ)u,</span>
+        <span class="c1"># as matrix inversion is particularly costly.</span>
+
+        <span class="n">limit_solution</span> <span class="o">=</span> <span class="n">linalg</span><span class="o">.</span><span class="n">spsolve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">u</span> <span class="o">-</span> <span class="n">Λ</span> <span class="o">@</span> <span class="n">u</span><span class="p">)</span>
+        <span class="n">limit_solution</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">limit_solution</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+        <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">limit_solution</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">limit_solution</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">limit_solution</span>
+
+<div class="viewcode-block" id="FJModel.calculate_limit_solution">
+<a class="viewcode-back" href="../../../API/opinion_models/friedkin_johnsen.html#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.calculate_limit_solution">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate_limit_solution</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">""" Calculates the limit solution of a Friedkin-Johnsen model.</span>
+
+<span class="sd">            Given a generic Friedkin-Johnsen model, it is convergent if</span>
+<span class="sd">            and only if the De Groot subgraph of its P-indipendent nodes is</span>
+<span class="sd">            convergent or if it's empty.</span>
+<span class="sd">            While in the second case it's possible to use a simplified</span>
+<span class="sd">            formula, the theoretical formula used to estimate the equilibrium</span>
+<span class="sd">            of the system in the most generic case calculates separately the</span>
+<span class="sd">            evolution for the P-dependent (:math:`X_{d}`) and the P-indipendent</span>
+<span class="sd">            nodes (:math:`X_{i}`).</span>
+
+<span class="sd">            The P-indipendent nodes contitute a de-facto De Groot submodel,</span>
+<span class="sd">            with:</span>
+
+<span class="sd">            .. math::</span>
+<span class="sd">                X_{i}(k+1) = W_{ii} X_{i}(k)</span>
+<span class="sd">            .. math::</span>
+<span class="sd">                X_{i}(k \to \infty) = X_{i}(\infty)</span>
+
+<span class="sd">            (:math:`W_{ii}`) subsection of the adjacency matrix that only keeps</span>
+<span class="sd">            edges among P-indipendent nodes.</span>
+
+<span class="sd">            The De Groot limit solution already defined in the DeGrootModel</span>
+<span class="sd">            class.</span>
+
+<span class="sd">            The P-dependent nodes:</span>
+
+<span class="sd">            .. math::</span>
+<span class="sd">                X_{d}(k+1) = Λ_{dd} [ W_{dd} X_{d}(k) + W_{di} X_{i}(k) ] +</span>
+<span class="sd">                (I - Λ_{dd}) u_{d}</span>
+
+<span class="sd">            with :math:`W_{dd}`, :math:`u_{d}` and :math:`Λ_{dd}` subsections</span>
+<span class="sd">            of the adjacency matrix, prejudice and susceptibility matrix that</span>
+<span class="sd">            concern property or interactions regarding P-dependent nodes and</span>
+<span class="sd">            them only; while :math:`W_{di}` is the subsection of the adjacency</span>
+<span class="sd">            matrix that describes the influence of the P-indipendent nodes on</span>
+<span class="sd">            the P-dependent ones.</span>
+
+<span class="sd">            .. math::</span>
+<span class="sd">                A = I - Λ_{dd} W_{dd}</span>
+<span class="sd">            .. math::</span>
+<span class="sd">                B = Λ_{dd} W_{di} X_{i}(\infty) + (I - Λ_{dd}) u_{d}</span>
+<span class="sd">            .. math::</span>
+<span class="sd">                X_{d}(k \to \infty) = A^{-1} B</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            limit solution : np.ndarray | None</span>
+
+<span class="sd">            See Also</span>
+<span class="sd">            --------</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent</span>
+<span class="sd">            :class:`~friedkin_johnsen.opinion_models.de_groot.DeGrootModel`</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;</span>
+<span class="sd">            "Opinion evolution in time-varying social influence networks</span>
+<span class="sd">            with prejudiced agents", page 3 section 3.</span>
+
+<span class="sd">            Anton V.Proskurnikova, Roberto Tempo;</span>
+<span class="sd">            "A Tutorial on Modeling and Analysis of Dynamic Social</span>
+<span class="sd">            Networks. Part I", page 14 section 6.1 (theorem 21).</span>
+<span class="sd">        """</span>
+        <span class="n">dep_users</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dependent_users</span>
+        <span class="n">ind_users</span> <span class="o">=</span> <span class="o">~</span><span class="n">dep_users</span>
+
+        <span class="k">if</span> <span class="n">dep_users</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_users</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_simplified_limit_solution</span><span class="p">()</span>
+
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span>
+        <span class="n">Λ</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">susceptibility</span>
+
+        <span class="n">ind_model</span> <span class="o">=</span> <span class="n">DeGrootModel</span><span class="p">(</span><span class="n">W</span><span class="p">[</span><span class="n">ind_users</span><span class="p">][:,</span> <span class="n">ind_users</span><span class="p">],</span> <span class="n">u</span><span class="p">[</span><span class="n">ind_users</span><span class="p">])</span>
+        <span class="n">ind_solution</span> <span class="o">=</span> <span class="n">ind_model</span><span class="o">.</span><span class="n">calculate_limit_solution</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">ind_users</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_users</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ind_solution</span>
+
+        <span class="c1"># Condition for convergence would be already lost</span>
+        <span class="k">if</span> <span class="n">ind_solution</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">I_matrix</span> <span class="o">=</span> <span class="n">eye_array</span><span class="p">(</span><span class="n">dep_users</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">W_dep</span> <span class="o">=</span> <span class="n">W</span><span class="p">[</span><span class="n">dep_users</span><span class="p">][:,</span> <span class="n">dep_users</span><span class="p">]</span>
+        <span class="n">u_dep</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="n">dep_users</span><span class="p">]</span>
+        <span class="n">Λ_dep</span> <span class="o">=</span> <span class="n">Λ</span><span class="o">.</span><span class="n">tocsr</span><span class="p">()[</span><span class="n">dep_users</span><span class="p">][:,</span> <span class="n">dep_users</span><span class="p">]</span>
+
+        <span class="n">A</span> <span class="o">=</span> <span class="n">I_matrix</span> <span class="o">-</span> <span class="n">Λ_dep</span> <span class="o">@</span> <span class="n">W_dep</span><span class="o">.</span><span class="n">tocsc</span><span class="p">()</span>
+
+        <span class="n">W_dep_ind</span> <span class="o">=</span> <span class="n">W</span><span class="p">[</span><span class="n">dep_users</span><span class="p">][:,</span> <span class="n">ind_users</span><span class="p">]</span>
+        <span class="n">B</span> <span class="o">=</span> <span class="p">(</span><span class="n">u_dep</span> <span class="o">-</span> <span class="n">Λ_dep</span> <span class="o">@</span> <span class="n">u_dep</span> <span class="o">+</span> <span class="n">Λ_dep</span> <span class="o">@</span> <span class="p">(</span><span class="n">W_dep_ind</span> <span class="o">@</span> <span class="n">ind_solution</span><span class="p">))</span>
+
+        <span class="n">limit_solution</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+        <span class="n">limit_solution</span><span class="p">[</span><span class="n">ind_users</span><span class="p">]</span> <span class="o">=</span> <span class="n">ind_solution</span>
+        <span class="n">limit_solution</span><span class="p">[</span><span class="n">dep_users</span><span class="p">]</span> <span class="o">=</span> <span class="n">linalg</span><span class="o">.</span><span class="n">spsolve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">u_dep</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">limit_solution</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convergence_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">""" Returns the convergence rate of a Friedkin-Johnsen model,</span>
+<span class="sd">            that corresponds to the spectral radius (rho) of the product</span>
+<span class="sd">            between the susceptibility matrix and the adjacency matrix (ΛW).</span>
+
+<span class="sd">            The convergence speed can then be expressed as:</span>
+
+<span class="sd">            .. math::</span>
+<span class="sd">                |x^* - x(k)| &lt;= D\rho(\Lambda W)^k, \qquad k \to \infty</span>
+
+<span class="sd">            where x* is the limit_solution, x(k) is the current</span>
+<span class="sd">            iteration of the opinion vector and D is a constant &gt;=0.</span>
+
+<span class="sd">            The value gets computed the first time it's called and then cached.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            convergence rate (rho(ΛW)): float within 0 and 1</span>
+<span class="sd">                Note that a convergence rate of '1' can be a sign of</span>
+<span class="sd">                the model never converging.</span>
+
+<span class="sd">            Raises</span>
+<span class="sd">            ------</span>
+<span class="sd">            ValueError</span>
+<span class="sd">                If the calculated convergence rate isn't in the [0,1] interval.</span>
+
+<span class="sd">            See Also</span>
+<span class="sd">            --------</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;</span>
+<span class="sd">            "Opinion evolution in time-varying social influence networks</span>
+<span class="sd">            with prejudiced agents", page 3 section 4.2.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lambda_W_spectral_radius</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

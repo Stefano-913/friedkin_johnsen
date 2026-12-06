@@ -1,0 +1,417 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friedkin-Johnsen &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Matrix Functions" href="../matrices/matrix_functions.html" />
+    <link rel="prev" title="De Groot" href="de_groot.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Friedkin Johnsen</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="opinion_models.html">Opinion Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="base_model.html">Base opinion model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="de_groot.html">De Groot</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Friedkin-Johnsen</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel"><code class="docutils literal notranslate"><span class="pre">FJModel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#methods">Methods</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../matrices/matrix_functions.html">Matrix Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../simulation.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../output_file.html">Output file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../handle_config_file.html">Handle configuration file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../error_messages.html">Error messages</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Friedkin Johnsen</a></li>
+          <li class="breadcrumb-item"><a href="opinion_models.html">Opinion Models</a></li>
+      <li class="breadcrumb-item active">Friedkin-Johnsen</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/API/opinion_models/friedkin_johnsen.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="friedkin-johnsen">
+<h1>Friedkin-Johnsen<a class="headerlink" href="#friedkin-johnsen" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.opinion_models.friedkin_johnsen.</span></span><span class="sig-name descname"><span class="pre">FJModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">adjacency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prejudice</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">susceptibility</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/friedkin_johnsen.html#FJModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="base_model.html#friedkin_johnsen.opinion_models.base_model.OpinionModel" title="friedkin_johnsen.opinion_models.base_model.OpinionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpinionModel</span></code></a></p>
+<p>Class that represents a Friedkin-Johnsen continuous opinion model,
+that tries to represent the evolution and spreading of opinions
+inside a population of agents/users.</p>
+<p>At its core, the model is comprised of three elements:</p>
+<ul class="simple">
+<li><p>an adjacency matrix W, that describes the relationships
+amongst the users;</p></li>
+<li><p>a prejudice (or opinion) vector X, that describes the
+opinions of the individual users as numerical values on a
+continuous slider ([0,1]);</p></li>
+<li><p>a susceptibility matrix lambda (Λ), that for each user weights
+the opinion of the neighbourhood with its own prejudice using
+values comprised in the [0, 1] interval (total stubborness and
+no opinion inertia respectively).
+Sometimes the opposite concept is used, the “stubborness” of a
+node, calculated as I-Λ.</p></li>
+</ul>
+<p>The evolution of the opinions of the users is hence calculated
+using the following formula:</p>
+<div class="math notranslate nohighlight">
+\[X(k+1) = Λ W X(k) + (I-Λ)u\]</div>
+<dl class="simple">
+<dt>with</dt><dd><ul class="simple">
+<li><p>k evolution parameter,</p></li>
+<li><p>Λ susceptibility matrix,</p></li>
+<li><p>W adjacency matrix,</p></li>
+<li><p>X current user opinion vector,</p></li>
+<li><p>u prejudice vector.</p></li>
+</ul>
+</dd>
+</dl>
+<p>The adjacency matrix is required to have non-negative entries
+and be stochastic and, while the users’ opinions don’t usually have
+mathematical boundaries, they will instead be limited to a [0,1]
+interval.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<dl class="simple">
+<dt>Input will not be validated thoroughly</dt><dd><p>Matrices are expected to already be validated through
+<a class="reference internal" href="../matrices/get_matrices.html#friedkin_johnsen.get_matrices.get_matrices" title="friedkin_johnsen.get_matrices.get_matrices"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_matrices()</span></code></a>.</p>
+</dd>
+</dl>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>adjacency</strong> (<em>csr_array</em>) – Adjacency matrix used by the model, assumed to have non-negative
+values comprised within the [0, 1] interval and be stochastic.</p></li>
+<li><p><strong>prejudice</strong> (<em>np.ndarray</em>) – Starting opinions used by the model, expected to be confined in the
+[0,1] numeric interval.</p></li>
+<li><p><strong>susceptibility</strong> (<em>dia_array</em>) – Diagonal matrix that for each user indicates how much weight their
+heigbours’ opinions have in respect to their own prejudice.
+The values are expected to be in the [0, 1] range.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>TypeError</strong> – If either adjacency, prejudice or susceptibility aren’t of their
+    respective expected type (csr_array or np.ndarray respectively).</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.adjacency">
+<span class="sig-name descname"><span class="pre">adjacency</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.adjacency" title="Link to this definition"></a></dt>
+<dd><p>Adjacency matrix used by the model, with non-negative values and
+stochastic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>csr_array</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.prejudice">
+<span class="sig-name descname"><span class="pre">prejudice</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.prejudice" title="Link to this definition"></a></dt>
+<dd><p>Starting opinions used by the model, confined in the
+[0,1] numeric interval.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.susceptibility">
+<span class="sig-name descname"><span class="pre">susceptibility</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.susceptibility" title="Link to this definition"></a></dt>
+<dd><p>Diagonal matrix that for each user indicates how much weight their
+heigbours’ opinions have in respect to their own prejudice.
+The values are expected to be in the [0, 1] range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dia_array</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.eigenvalues">
+<span class="sig-name descname"><span class="pre">eigenvalues</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.eigenvalues" title="Link to this definition"></a></dt>
+<dd><p>Eigenvalues of the adjacency matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray[float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.convergence_rate">
+<span class="sig-name descname"><span class="pre">convergence_rate</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.convergence_rate" title="Link to this definition"></a></dt>
+<dd><p>Rate of convergence of the model to the limit solution, comprised
+between 0 and 1 (if the convergence rate is =1, the model
+never converges).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<section id="methods">
+<h2>Methods<a class="headerlink" href="#methods" title="Link to this heading"></a></h2>
+<dl class="py property">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.dependent_users">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">FJModel.</span></span><span class="sig-name descname"><span class="pre">dependent_users</span></span><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.dependent_users" title="Link to this definition"></a></dt>
+<dd><p>Returns a mask that indicates “P-dependent” users of the model, the
+set of users comprised of both the agents that have
+susceptibility &lt;1 and those who are influenced by them.</p>
+<p>The calculation is performed once (then cached) by starting from
+the susceptible nodes and gradually spreading the property along
+the edges until it no longer adds any new user.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>P-dependent users</strong></p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>np.ndarray[bool]</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>If the P-dependent users mask is comprised exclusively of zeros,
+the model falls back into the De Groot case.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_asympt_stable">
+<span class="sig-prename descclassname"><span class="pre">FJModel.</span></span><span class="sig-name descname"><span class="pre">is_asympt_stable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/friedkin_johnsen.html#FJModel.is_asympt_stable"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_asympt_stable" title="Link to this definition"></a></dt>
+<dd><p>Checks for the asymptotic stability of the model.
+The check consists in the evaluation of the spectral
+radius of the matrix product between the susceptibility
+matrix and the adjacency matrix (ΛW), required to be
+&lt;1 for convergence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+<p class="rubric">References</p>
+<p>Anton V.Proskurnikova, Roberto Tempo;
+“A Tutorial on Modeling and Analysis of Dynamic Social
+Networks. Part I”, page 14 section 6.1.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent">
+<span class="sig-prename descclassname"><span class="pre">FJModel.</span></span><span class="sig-name descname"><span class="pre">is_convergent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/friedkin_johnsen.html#FJModel.is_convergent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent" title="Link to this definition"></a></dt>
+<dd><p>Checks for the convergence of the model.
+Condition sufficient for convergence is the P-dependency
+of all users; but were this not the case the convergence
+of the De Groot graph comprised of the remaining P-indipendent
+users is evaluated.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.dependent_users" title="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.dependent_users"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dependent_users</span></code></a></p>
+</div>
+<p class="rubric">References</p>
+<p>Anton V.Proskurnikova, Roberto Tempo;
+“A Tutorial on Modeling and Analysis of Dynamic Social
+Networks. Part I”, page 14 section 6.1 (theorem 21).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.calculate_limit_solution">
+<span class="sig-prename descclassname"><span class="pre">FJModel.</span></span><span class="sig-name descname"><span class="pre">calculate_limit_solution</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/opinion_models/friedkin_johnsen.html#FJModel.calculate_limit_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.calculate_limit_solution" title="Link to this definition"></a></dt>
+<dd><p>Calculates the limit solution of a Friedkin-Johnsen model.</p>
+<p>Given a generic Friedkin-Johnsen model, it is convergent if
+and only if the De Groot subgraph of its P-indipendent nodes is
+convergent or if it’s empty.
+While in the second case it’s possible to use a simplified
+formula, the theoretical formula used to estimate the equilibrium
+of the system in the most generic case calculates separately the
+evolution for the P-dependent (<span class="math notranslate nohighlight">\(X_{d}\)</span>) and the P-indipendent
+nodes (<span class="math notranslate nohighlight">\(X_{i}\)</span>).</p>
+<p>The P-indipendent nodes contitute a de-facto De Groot submodel,
+with:</p>
+<div class="math notranslate nohighlight">
+\[X_{i}(k+1) = W_{ii} X_{i}(k)\]</div>
+<div class="math notranslate nohighlight">
+\[X_{i}(k \to \infty) = X_{i}(\infty)\]</div>
+<p>(<span class="math notranslate nohighlight">\(W_{ii}\)</span>) subsection of the adjacency matrix that only keeps
+edges among P-indipendent nodes.</p>
+<p>The De Groot limit solution already defined in the DeGrootModel
+class.</p>
+<p>The P-dependent nodes:</p>
+<div class="math notranslate nohighlight">
+\[X_{d}(k+1) = Λ_{dd} [ W_{dd} X_{d}(k) + W_{di} X_{i}(k) ] +
+(I - Λ_{dd}) u_{d}\]</div>
+<p>with <span class="math notranslate nohighlight">\(W_{dd}\)</span>, <span class="math notranslate nohighlight">\(u_{d}\)</span> and <span class="math notranslate nohighlight">\(Λ_{dd}\)</span> subsections
+of the adjacency matrix, prejudice and susceptibility matrix that
+concern property or interactions regarding P-dependent nodes and
+them only; while <span class="math notranslate nohighlight">\(W_{di}\)</span> is the subsection of the adjacency
+matrix that describes the influence of the P-indipendent nodes on
+the P-dependent ones.</p>
+<div class="math notranslate nohighlight">
+\[A = I - Λ_{dd} W_{dd}\]</div>
+<div class="math notranslate nohighlight">
+\[B = Λ_{dd} W_{di} X_{i}(\infty) + (I - Λ_{dd}) u_{d}\]</div>
+<div class="math notranslate nohighlight">
+\[X_{d}(k \to \infty) = A^{-1} B\]</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>limit solution</strong></p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>np.ndarray | None</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent" title="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_convergent</span></code></a>, <a class="reference internal" href="de_groot.html#friedkin_johnsen.opinion_models.de_groot.DeGrootModel" title="friedkin_johnsen.opinion_models.de_groot.DeGrootModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DeGrootModel</span></code></a></p>
+</div>
+<p class="rubric">References</p>
+<p>Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;
+“Opinion evolution in time-varying social influence networks
+with prejudiced agents”, page 3 section 3.</p>
+<p>Anton V.Proskurnikova, Roberto Tempo;
+“A Tutorial on Modeling and Analysis of Dynamic Social
+Networks. Part I”, page 14 section 6.1 (theorem 21).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">FJModel.</span></span><span class="sig-name descname"><span class="pre">convergence_rate</span></span></dt>
+<dd><p>Returns the convergence rate of a Friedkin-Johnsen model,
+that corresponds to the spectral radius (rho) of the product
+between the susceptibility matrix and the adjacency matrix (ΛW).</p>
+<p>The convergence speed can then be expressed as:</p>
+<div class="math notranslate nohighlight">
+\[|x^* - x(k)| &lt;= D\rho(\Lambda W)^k, \qquad k \to \infty\]</div>
+<p>where x* is the limit_solution, x(k) is the current
+iteration of the opinion vector and D is a constant &gt;=0.</p>
+<p>The value gets computed the first time it’s called and then cached.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>convergence rate (rho(ΛW))</strong> – Note that a convergence rate of ‘1’ can be a sign of
+the model never converging.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float within 0 and 1</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If the calculated convergence rate isn’t in the [0,1] interval.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent" title="friedkin_johnsen.opinion_models.friedkin_johnsen.FJModel.is_convergent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_convergent</span></code></a></p>
+</div>
+<p class="rubric">References</p>
+<p>Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;
+“Opinion evolution in time-varying social influence networks
+with prejudiced agents”, page 3 section 4.2.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="de_groot.html" class="btn btn-neutral float-left" title="De Groot" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../matrices/matrix_functions.html" class="btn btn-neutral float-right" title="Matrix Functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

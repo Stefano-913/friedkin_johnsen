@@ -1,0 +1,394 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get matrices &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Simulation" href="../simulation.html" />
+    <link rel="prev" title="Load matrices from files" href="load_matrices_from_files.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Friedkin Johnsen</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../opinion_models/opinion_models.html">Opinion Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="matrix_functions.html">Matrix Functions</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="build_rng_matrices.html">Build RNG matrices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_check.html">Matrix check</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_utils.html">Matrix utils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_conversion.html">Matrix conversion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load_matrices_from_files.html">Load matrices from files</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Get matrices</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#load-matrices">Load matrices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#load-and-validate-matrices-info">Load and validate matrices info</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#adjust-matrix-type">Adjust matrix type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id1">Get matrices</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../simulation.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../output_file.html">Output file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../handle_config_file.html">Handle configuration file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../error_messages.html">Error messages</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Friedkin Johnsen</a></li>
+          <li class="breadcrumb-item"><a href="matrix_functions.html">Matrix Functions</a></li>
+      <li class="breadcrumb-item active">Get matrices</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/API/matrices/get_matrices.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-friedkin_johnsen.get_matrices">
+<span id="get-matrices"></span><h1>Get matrices<a class="headerlink" href="#module-friedkin_johnsen.get_matrices" title="Link to this heading"></a></h1>
+<p>Functions to get the matrices of the Friedkin-Johnsen model (adjacency,
+prejudice and susceptibility) from a JSON configuration file.</p>
+<p>The matrices whose “file_name” entry isn’t None are loaded;
+the remaining ones are generated by their respective builder using the
+parameters in the configuration file.
+The number of users is either implied by the loaded matrices or taken
+from the configuration file if no matrix was loaded.</p>
+<p>At the end of the process, each matrix is guaranteed to be validated,
+normalized if necessary and of the advised type:</p>
+<ul class="simple">
+<li><p>adjacency: csr_array;</p></li>
+<li><p>prejudice: np.ndarray;</p></li>
+<li><p>susceptibility: dia_array.</p></li>
+</ul>
+<p>The configuration file is required to have the same structure as the one
+described in the ‘handle_config_file’ module.</p>
+<p class="rubric">Functions</p>
+<dl class="simple">
+<dt>load_matrices</dt><dd><p>Loads the requested matrices from the paths indicated in the
+configuration dictionary.</p>
+</dd>
+<dt>load_and_validate_matrices_info</dt><dd><p>Loads the requested matrices and validates their properties
+(the requirements are in the “Raises” section).</p>
+</dd>
+<dt>adjust_matrix_type</dt><dd><p>Converts a matrix to the type assigned to its name (csr_array,
+np.ndarray or dia_array).</p>
+</dd>
+<dt>get_matrices</dt><dd><p>Provides the matrices for the Friedkin-Johnsen model, either from the
+matrix files or via the builders as described above.</p>
+</dd>
+</dl>
+<section id="load-matrices">
+<h2>Load matrices<a class="headerlink" href="#load-matrices" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.get_matrices.load_matrices">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.get_matrices.</span></span><span class="sig-name descname"><span class="pre">load_matrices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">matrix_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Path.cwd()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/get_matrices.html#load_matrices"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.get_matrices.load_matrices" title="Link to this definition"></a></dt>
+<dd><p>Loads the matrices listed in ‘matrix_names’ from the paths
+indicated in the configuration dictionary.</p>
+<p>Each matrix’s file path is constructed by joining the
+path provided in “mtx_files_directory” with the one in its
+respective “file_name”, both entries expected in ‘config_dict’.</p>
+<p>E.g. of the construction of the path for the adjacency matrix:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">mtx_files_directory</span><span class="o">&gt;</span> <span class="o">/</span> <span class="o">&lt;</span><span class="n">adjacency</span><span class="s1">'s file_name&gt;</span>
+</pre></div>
+</div>
+<p>The ‘directory’ argument acts as a base directory to resolve
+incomplete paths:</p>
+<ul class="simple">
+<li><p>if the “mtx_files_directory” is a relative path, it’s resolved
+against ‘directory’;</p></li>
+<li><p>if the “mtx_files_directory” is None, the matrices’ files will be
+looked for in ‘directory’.</p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>matrix_names</strong> (<em>list</em><em> of </em><em>strings</em>) – Names of the matrices to load, each of which must appear as a key
+under ‘config_dict[“matrices”]’.</p></li>
+<li><p><strong>config_dict</strong> (<em>dict</em>) – <p>Configuration file (e.g. parsed from a JSON file), required to
+have the following structure:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"mtx_files_directory"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">shared</span> <span class="n">directory</span> <span class="ow">or</span> <span class="kc">None</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"matrices"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"A_matrix_name"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"file_name"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">A</span><span class="s1">'s file or None&gt;},</span>
+        <span class="s2">"B_matrix_name"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"file_name"</span><span class="p">:</span> <span class="o">&lt;</span><span class="sa">B</span><span class="s1">'s file or None&gt;},</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</p></li>
+<li><p><strong>directory</strong> (<em>Path</em><em> | </em><em>str</em><em>, </em><em>default=Path.cwd</em><em>(</em><em>)</em>) – Base directory used to resolve a relative “mtx_files_directory”
+argument.
+If “mtx_files_directory” is ‘None’, it’s taken as resolve directory
+for the matrix files also.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>dict of {str</strong> – Connects each name in ‘matrix_names’ to its loaded matrix
+(if a matrix’s file_name entry is None, a None will be in the
+dictionary instead of the loaded matrix).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray or None}</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>KeyError</strong> – If “mtx_files_directory” or “matrices” keys are missing from
+    config_dict; if a name in ‘matrix_names’ has no entry or if said
+    entry has no “file_name” key.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="load_matrices_from_files.html#friedkin_johnsen.load_matrices_from_files.load_matrix_from_csv" title="friedkin_johnsen.load_matrices_from_files.load_matrix_from_csv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_matrix_from_csv</span></code></a>, <a class="reference internal" href="load_matrices_from_files.html#friedkin_johnsen.load_matrices_from_files.load_matrix_from_json" title="friedkin_johnsen.load_matrices_from_files.load_matrix_from_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_matrix_from_json</span></code></a></p>
+</div>
+</dd></dl>
+
+</section>
+<section id="load-and-validate-matrices-info">
+<h2>Load and validate matrices info<a class="headerlink" href="#load-and-validate-matrices-info" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.get_matrices.load_and_validate_matrices_info">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.get_matrices.</span></span><span class="sig-name descname"><span class="pre">load_and_validate_matrices_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">matrix_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Path.cwd()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/get_matrices.html#load_and_validate_matrices_info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.get_matrices.load_and_validate_matrices_info" title="Link to this definition"></a></dt>
+<dd><p>Loads the matrices whose names are listed in ‘matrix_names’
+and validates their properties (the accepted matrix names are
+“adjacency”, “prejudice” and “susceptibility”).</p>
+<p>The loading is done for each matrix according to the file name
+indicated in the configuration file; with each matrix file
+expected to be inside the “mtx_files_directory”.</p>
+<p>The “mtx_files_directory” is defined in the configuration file
+and is resolved against the input ‘directory’ argument if it
+is a relative path.
+In case the “mtx_files_directory” is None, the matrix files
+will be looked for in ‘directory’ instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>matrix_names</strong> (<em>list</em><em> of </em><em>strings</em>) – Names of the matrices to load. Accepted names are “adjacency”,
+“prejudice” and “susceptibility”.</p></li>
+<li><p><strong>config_params</strong> (<em>dict</em>) – <p>Configuration file (e.g. parsed from a JSON file), required to have
+the following structure:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"mtx_files_directory"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">shared</span> <span class="n">directory</span> <span class="ow">or</span> <span class="kc">None</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"matrices"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"A_matrix_name"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"file_name"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">A</span><span class="s1">'s file or None&gt;},</span>
+        <span class="s2">"B_matrix_name"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"file_name"</span><span class="p">:</span> <span class="o">&lt;</span><span class="sa">B</span><span class="s1">'s file or None&gt;},</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</p></li>
+<li><p><strong>directory</strong> (<em>Path</em><em> | </em><em>str</em><em>, </em><em>default=Path.cwd</em><em>(</em><em>)</em>) – Base directory used to resolve a relative “mtx_files_directory”
+argument.
+If “mtx_files_directory” is ‘None’, it’s taken as resolve directory
+for the matrix files also.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p><strong>(no_of_users, loaded_matrices)</strong> – Returns a tuple with the number of users and a dictionary that
+associates each matrix (“adjacency”, “prejudice” and
+“susceptibility”) to its loading from the corresponding file.</p>
+<p>If a matrix’s “file_name” entry in the configuration file is None
+or the matrix is absent from ‘matrix_names’, a None will be in the
+dictionary instead of the loaded matrix.</p>
+<p>If no matrix is loaded, ‘no_users’ will also be None due to lack
+of estimate.</p>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(int | None, dict)</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – <div class="line-block">
+<div class="line">If unexpected matrices are listed in ‘matrix_names’ that go
+    | beyond the model’s necessity;
+    | or if any of the requirements listed below, applied to the loaded
+    | matrices only, isn’t met:
+    
+        - matrices have incompatible number of rows;
+        - adjacency matrix has a row comprised exlusively of zeros;
+        - adjacency matrix isn’t square;
+        - susceptibility matrix isn’t square or isn’t diagonal.</div>
+</div>
+</p></li>
+<li><p><strong>TypeError</strong> – If any of the loaded matrices isn’t of np.ndarray type.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.get_matrices.load_matrices" title="friedkin_johnsen.get_matrices.load_matrices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_matrices</span></code></a></p>
+</div>
+</dd></dl>
+
+</section>
+<section id="adjust-matrix-type">
+<h2>Adjust matrix type<a class="headerlink" href="#adjust-matrix-type" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.get_matrices.adjust_matrix_type">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.get_matrices.</span></span><span class="sig-name descname"><span class="pre">adjust_matrix_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">matrix_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix_types</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/get_matrices.html#adjust_matrix_type"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.get_matrices.adjust_matrix_type" title="Link to this definition"></a></dt>
+<dd><p>Converts a matrix to the type that ‘matrix_types’ assigns to its name
+(if said matrix already has the desired type it is returned as is).
+The supported types are csr_array, np.ndarray and dia_array.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>matrix_name</strong> (<em>str</em>) – Name of the matrix to convert, which must be a key of
+‘matrix_types’.</p></li>
+<li><p><strong>matrix</strong> (<em>np.ndarray</em><em> | </em><em>csr_array</em><em> | </em><em>dia_array</em>) – Matrix to convert.</p></li>
+<li><p><strong>matrix_types</strong> (<em>dict</em>) – Connects each matrix name to its desired type (csr_array,
+np.ndarray or dia_array).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The converted matrix.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray | csr_array | dia_array</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If any type in matrix_types isn’t supported;
+    if matrix_name isn’t  a key of ‘matrix_types’ or
+    if the matrix is None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id1">
+<h2>Get matrices<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.get_matrices.get_matrices">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.get_matrices.</span></span><span class="sig-name descname"><span class="pre">get_matrices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'matrix_config.json'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Path.cwd()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/get_matrices.html#get_matrices"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.get_matrices.get_matrices" title="Link to this definition"></a></dt>
+<dd><p>Gets the adjacency, prejudice and susceptibility matrices of the
+Friedkin-Johnsen model from a JSON configuration file.</p>
+<p>The matrices with a “file_name” entry in the configuration file
+are loaded, validated, normalized and lastly converted to
+their most optimal type:
+-   csr_array for adjacency;
+-   np.ndarray for prejudice and
+-   dia_array for susceptibility.</p>
+<p>The matrices whose “file_name” is None are generated by their
+respective builder using the individual “params” in the same
+configuration file (the matrices built this way already satisfy
+the required constraints).</p>
+<p>The number of users, as a parameter the generated matrices, is
+either implied by the correctly loaded matrices or by the
+“number_of_nodes” entry in the file if no matrix was loaded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config_file</strong> (<em>str</em><em>, </em><em>default=&quot;matrix_config.json&quot;</em>) – Name of the JSON configuration file located in “directory”
+(default is “matrix_config.json”).</p></li>
+<li><p><strong>directory</strong> (<em>Path</em><em> or </em><em>str</em><em>, </em><em>default=Path.cwd</em><em>(</em><em>)</em>) – Directory where the configuration file is and also the
+reference point for a relative “mtx_files_directory” value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A dictionary that onnects “adjacency”, “prejudice” and
+“susceptibility” to their matrix.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict of {str, csr_array, numpy.ndarray or dia_array}</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>FileNotFoundError</strong> – If the configuration file or a matrix file doesn’t exist.</p></li>
+<li><p><strong>KeyError</strong> – If a required key is missing from the configuration file
+    (“mtx_files_directory”, “matrices”, “number_of_nodes” when no
+    matrix is loaded or a generated matrix’s “params”).</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#friedkin_johnsen.get_matrices.load_and_validate_matrices_info" title="friedkin_johnsen.get_matrices.load_and_validate_matrices_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_and_validate_matrices_info</span></code></a></p>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="load_matrices_from_files.html" class="btn btn-neutral float-left" title="Load matrices from files" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../simulation.html" class="btn btn-neutral float-right" title="Simulation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,232 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matrix conversion &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Load matrices from files" href="load_matrices_from_files.html" />
+    <link rel="prev" title="Matrix utils" href="matrix_utils.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules.html">Friedkin Johnsen</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../opinion_models/opinion_models.html">Opinion Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="matrix_functions.html">Matrix Functions</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="build_rng_matrices.html">Build RNG matrices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_check.html">Matrix check</a></li>
+<li class="toctree-l3"><a class="reference internal" href="matrix_utils.html">Matrix utils</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Matrix conversion</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#to-array">To array</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#to-2d-matrix">To 2D matrix</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="load_matrices_from_files.html">Load matrices from files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="get_matrices.html">Get matrices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../simulation.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../output_file.html">Output file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../handle_config_file.html">Handle configuration file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../error_messages.html">Error messages</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules.html">Friedkin Johnsen</a></li>
+          <li class="breadcrumb-item"><a href="matrix_functions.html">Matrix Functions</a></li>
+      <li class="breadcrumb-item active">Matrix conversion</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/API/matrices/matrix_conversion.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-friedkin_johnsen.matrix_conversion">
+<span id="matrix-conversion"></span><h1>Matrix conversion<a class="headerlink" href="#module-friedkin_johnsen.matrix_conversion" title="Link to this heading"></a></h1>
+<p>Conversion of inputs to floating-point Numpy arrays.</p>
+<p>Functions to convert array-like objects (or their strings representations)
+to floating-point Numpy ndarrays. The inputs containing complex numbers,
+NaNs or infinite values will not be converted and raise instead.</p>
+<p class="rubric">Functions</p>
+<dl class="simple">
+<dt>to_array</dt><dd><p>Convert input to a floating-point ndarray.</p>
+</dd>
+<dt>to_2D_matrix</dt><dd><p>Convert input to a floating-point 2D matrix.</p>
+</dd>
+</dl>
+<section id="to-array">
+<h2>To array<a class="headerlink" href="#to-array" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.matrix_conversion.to_array">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.matrix_conversion.</span></span><span class="sig-name descname"><span class="pre">to_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">array_error_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/matrix_conversion.html#to_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.matrix_conversion.to_array" title="Link to this definition"></a></dt>
+<dd><p>Convert the input to a floating-point Numpy ndarray.</p>
+<p>Strings are also accepted, provided they are convertible
+to an array-like object and do not need to be evaluated
+(e.g. “2+5”, “np.sin(1)” or “np.e” are not be considered valid inputs).</p>
+<p>Does not accept objects containing complex numbers, infinite values or
+NaNs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>array</strong> (<em>str</em><em> or </em><em>array_like</em>) – Array-like object (or string representing one) to be converted to
+Numpy ndarray.</p></li>
+<li><p><strong>array_error_name</strong> (<em>str</em><em>, </em><em>optional</em>) – Name of the array to be used in error messages, by default an empty
+string.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>array</strong> – A floating-point Numpy ndarray.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If the input cannot be converted to a floating-point ndarray
+    or contains complex numbers.</p></li>
+<li><p><strong>ValueError</strong> – If the input object contains NaN, infinite values or if the string
+    contains an invalid expression.</p></li>
+<li><p><strong>SyntaxError</strong> – If the input is entered by a string with a syntax error.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="to-2d-matrix">
+<h2>To 2D matrix<a class="headerlink" href="#to-2d-matrix" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="friedkin_johnsen.matrix_conversion.to_2D_matrix">
+<span class="sig-prename descclassname"><span class="pre">friedkin_johnsen.matrix_conversion.</span></span><span class="sig-name descname"><span class="pre">to_2D_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mtx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">array_error_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/friedkin_johnsen/matrix_conversion.html#to_2D_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#friedkin_johnsen.matrix_conversion.to_2D_matrix" title="Link to this definition"></a></dt>
+<dd><p>Converts the input to a floating point 2D matrix.
+Strings are also accepted, provided they are convertible to an
+array-like object.
+One dimensional matrices and scalars will also be accepted as
+degenerate cases and interpreted as column vectors.
+Objects that result in a dimensionality higher than 2 will not be
+accepted.</p>
+<p>Does not accept objects containing complex numbers, infinite
+values or NaNs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mtx</strong> (<em>str</em><em> or </em><em>array_like</em>) – Array-like object (or string representing one) to be interpreted
+as a matrix. Must have a dimensionality of either one or two.</p></li>
+<li><p><strong>array_error_name</strong> (<em>str</em><em>, </em><em>optional</em>) – Name of the array to be used in error messages, by default an empty
+string.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Returns a floating-point Numpy ndarray with 2 dimensions.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If the input cannot be converted to a floating-point ndarray
+    or contains complex numbers.</p></li>
+<li><p><strong>ValueError</strong> – If the input object has dimensionality higher than 2;
+    if contains NaN or infinite values or if the string contains
+    an invalid expression.</p></li>
+<li><p><strong>SyntaxError</strong> – If the input is entered by a string with a syntax error.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#friedkin_johnsen.matrix_conversion.to_array" title="friedkin_johnsen.matrix_conversion.to_array"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_array</span></code></a></dt><dd><p>Convert input to a floating-point ndarray.</p>
+</dd>
+</dl>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="matrix_utils.html" class="btn btn-neutral float-left" title="Matrix utils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="load_matrices_from_files.html" class="btn btn-neutral float-right" title="Load matrices from files" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

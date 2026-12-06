@@ -1,0 +1,459 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>friedkin_johnsen.opinion_models.de_groot &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../API/modules.html">Friedkin Johnsen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">friedkin_johnsen.opinion_models.de_groot</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for friedkin_johnsen.opinion_models.de_groot</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" De Groot continuous opinion model.</span>
+
+<span class="sd">    This module implements the De Groot model of opinion dynamics, where</span>
+<span class="sd">    the opinion of each user is calculated as a weighted average of the</span>
+<span class="sd">    opinions of its neighbours.</span>
+
+<span class="sd">    Classes</span>
+<span class="sd">    -------</span>
+<span class="sd">    DeGrootModel</span>
+<span class="sd">        Opinion model ( X(k+1) = W X(k) ) with methods to check for</span>
+<span class="sd">        convergence and consensus, as well as compute the limit solution and</span>
+<span class="sd">        the convergence rate.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    OpinionModel : base class for opinion models.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">csr_array</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.base_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpinionModel</span>
+
+
+<div class="viewcode-block" id="DeGrootModel">
+<a class="viewcode-back" href="../../../API/opinion_models/de_groot.html#friedkin_johnsen.opinion_models.de_groot.DeGrootModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DeGrootModel</span><span class="p">(</span><span class="n">OpinionModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">""" Class that represents a De Groot continuous opinion model, that</span>
+<span class="sd">        models the evolution and spreading of opinions</span>
+<span class="sd">        inside a population of agents/users.</span>
+
+<span class="sd">        At its core, the model is comprised of two elements:</span>
+
+<span class="sd">        -   an adjacency matrix W, that describes the relationships</span>
+<span class="sd">            amongst the users;</span>
+<span class="sd">        -   a prejudice (or opinion) vector X, that describes the</span>
+<span class="sd">            opinions of the individual users as numerical values on a</span>
+<span class="sd">            continuous slider ([0,1]).</span>
+
+<span class="sd">        The evolution of the opinions of the users is hence calculated</span>
+<span class="sd">        as a simple multiplication between vector and matrix:</span>
+
+<span class="sd">        .. math::</span>
+<span class="sd">            X(k+1) = W X(k)</span>
+
+<span class="sd">        with k evolution parameter of the system.</span>
+
+<span class="sd">        The adjacency matrix is required to have non-negative entries,</span>
+<span class="sd">        be squared and be stochastic.</span>
+
+<span class="sd">        While usually the users' opinions don't have mathematical</span>
+<span class="sd">        boundaries, here they will instead be limited to a [0,1] interval.</span>
+<span class="sd">        Moreover, to simulate the indipendent evolution of multiple topics</span>
+<span class="sd">        at once, the prejudice vector simply becomes a matrix of size</span>
+<span class="sd">        (no_users, no_topics) with unchanged evolution formula.</span>
+
+<span class="sd">        .. warning::</span>
+
+<span class="sd">            Input will not be validated thoroughly</span>
+<span class="sd">                Matrices are expected to already be validated through</span>
+<span class="sd">                :func:`~friedkin_johnsen.get_matrices.get_matrices`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        adjacency : csr_array</span>
+<span class="sd">            Adjacency matrix used by the model, assumed to have non-negative</span>
+<span class="sd">            values, be squared and be stochastic.</span>
+
+<span class="sd">        prejudice : np.ndarray</span>
+<span class="sd">            Starting opinions used by the model, expected to be confined in the</span>
+<span class="sd">            [0,1] numeric interval. To simulate the indipendent evolution of</span>
+<span class="sd">            multiple topics at once, the prejudice vector can become a</span>
+<span class="sd">            matrix of size (no_users, no_topics).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If either adjacency or prejudice aren't of their respective</span>
+<span class="sd">            expected type (csr_array or np.ndarray respectively).</span>
+
+<span class="sd">        Attributes</span>
+<span class="sd">        ----------</span>
+<span class="sd">        adjacency : csr_array</span>
+<span class="sd">            Adjacency matrix used by the model, with non-negative values and</span>
+<span class="sd">            stochastic.</span>
+
+<span class="sd">        prejudice : np.ndarray</span>
+<span class="sd">            Starting opinions used by the model, confined in the</span>
+<span class="sd">            [0,1] numeric interval.</span>
+
+<span class="sd">        eigenvalues : np.ndarray[float]</span>
+<span class="sd">            Eigenvalues of the adjacency matrix.</span>
+
+<span class="sd">        convergence_rate : float</span>
+<span class="sd">            Rate of convergence of the model to the limit solution, comprised</span>
+<span class="sd">            between 0 and 1 (if the convergence rate is =1, the model</span>
+<span class="sd">            never converges).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
+                 <span class="n">adjacency</span><span class="p">:</span> <span class="n">csr_array</span><span class="p">,</span>
+                 <span class="n">prejudice</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">adjacency</span><span class="p">,</span> <span class="n">prejudice</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">""" Evolution step of the De Groot model:</span>
+<span class="sd">                X(k+1) = W X(k),    with W adjacency matrix</span>
+<span class="sd">                                    and X(k) user opinion.</span>
+
+<span class="sd">            Params</span>
+<span class="sd">            ------</span>
+<span class="sd">            X : np.ndarray</span>
+<span class="sd">                Current opinion.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            X(k+1) : np.ndarray</span>
+<span class="sd">                The next step in the simulation</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan,</span>
+<span class="sd">            "Opinion Dynamics: A Comprehensive Overview",</span>
+<span class="sd">            section 2.3.1 at page 14.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span> <span class="o">@</span> <span class="n">X</span>
+
+<div class="viewcode-block" id="DeGrootModel.is_convergent">
+<a class="viewcode-back" href="../../../API/opinion_models/de_groot.html#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_convergent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">""" Calculates if the De Groot model is convergent;</span>
+<span class="sd">            characteristic achieved if and only if λ = 1, guaranteed</span>
+<span class="sd">            by the stochasticity, is the only one of the adjacency</span>
+<span class="sd">            matrix on the unit circle: {λ ∈ C : \|λ\| = 1}.</span>
+
+<span class="sd">            Parameters</span>
+<span class="sd">            ----------</span>
+<span class="sd">            tol : float, default = 1e-10</span>
+<span class="sd">                Error tolerance to decide whether or not an eigenvalue</span>
+<span class="sd">                belongs on the circle or not (required to be non-negative).</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            bool</span>
+
+<span class="sd">            Raises</span>
+<span class="sd">            ------</span>
+<span class="sd">            TypeError</span>
+<span class="sd">                If 'tol' input isn't of float type.</span>
+<span class="sd">            ValueError</span>
+<span class="sd">                If 'tol' input is negative.</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan,</span>
+<span class="sd">            "Opinion Dynamics: A Comprehensive Overview", page 23.</span>
+<span class="sd">            """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tol</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Invalid type of tolerance for convergence/"</span>
+                            <span class="s2">"consensus test of De Groot model: "</span>
+                            <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">tol</span><span class="p">)</span><span class="si">}</span><span class="s2">'. Expected a floating-point."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">tol</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid value of tolerance for convergence/"</span>
+                             <span class="sa">f</span><span class="s2">"consensus test of De Groot model: '</span><span class="si">{</span><span class="n">tol</span><span class="si">}</span><span class="s2">'. "</span>
+                             <span class="s2">"Expected a non-negative floating-point."</span><span class="p">)</span>
+
+        <span class="n">eigenvalues</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eigenvalues</span>
+        <span class="n">eigens_on_circle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">eigenvalues</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">only_eigen_one_on_circle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">eigenvalues</span><span class="p">[</span><span class="n">eigens_on_circle</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">only_eigen_one_on_circle</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="DeGrootModel.is_there_consensus">
+<a class="viewcode-back" href="../../../API/opinion_models/de_groot.html#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_there_consensus">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_there_consensus</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">10e-10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">""" Calculates if the De Groot model's final equilibrium is in a</span>
+<span class="sd">            state of consensus.</span>
+<span class="sd">            The corresponding mathematical condition is the simplicity</span>
+<span class="sd">            (algebraic multeplicity of one) of the eigenvalue λ=1, whose</span>
+<span class="sd">            existence is guaranteed by the stochasticity of the</span>
+<span class="sd">            adjacency matrix.</span>
+
+<span class="sd">            [ A convergence test is performed first, as without it consensus</span>
+<span class="sd">            is ill-defined. ]</span>
+
+<span class="sd">            Parameters</span>
+<span class="sd">            ----------</span>
+<span class="sd">            tol : float, default = 1e-10</span>
+<span class="sd">                Error tolerance to decide whether or not an eigenvalue</span>
+<span class="sd">                is close to "1" (required to be non-negative).</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            bool</span>
+
+<span class="sd">            Raises</span>
+<span class="sd">            ------</span>
+<span class="sd">            TypeError</span>
+<span class="sd">                If 'tol' input isn't of float type.</span>
+<span class="sd">            ValueError</span>
+<span class="sd">                If 'tol' input is negative.</span>
+
+<span class="sd">            See Also</span>
+<span class="sd">            --------</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan,</span>
+<span class="sd">            "Opinion Dynamics: A Comprehensive Overview", page 23.</span>
+<span class="sd">        """</span>
+
+        <span class="c1"># The 'tol' checks are done in is_convergent</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_convergent</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">no_eigens_equal_to_one</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eigenvalues</span><span class="p">,</span>
+                                                   <span class="mi">1</span><span class="p">,</span>
+                                                   <span class="n">atol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span>
+                                                   <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">no_eigens_equal_to_one</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="DeGrootModel.calculate_limit_solution">
+<a class="viewcode-back" href="../../../API/opinion_models/de_groot.html#friedkin_johnsen.opinion_models.de_groot.DeGrootModel.calculate_limit_solution">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate_limit_solution</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">""" Calculates the limit solution of a De Groot model, after checking</span>
+<span class="sd">            in advance for both its convergence and potential of reaching</span>
+<span class="sd">            consensus.</span>
+
+<span class="sd">            If the model is either non convergent or unable to reach consensus,</span>
+<span class="sd">            the function simply returns 'None'.</span>
+
+<span class="sd">            The formula used to calculate the limit solution, applicable only</span>
+<span class="sd">            in case of consensus (uniform final opinion, 'c') is the following:</span>
+
+<span class="sd">            .. math::</span>
+<span class="sd">                c = &lt;w, x_0&gt;</span>
+
+<span class="sd">            with :math:`x_{0}` starting opinions and 'w' the normalized left</span>
+<span class="sd">            eigenvector of the adjacency matrix associated with the λ=1</span>
+<span class="sd">            eigenvalue.</span>
+
+<span class="sd">            Parameters</span>
+<span class="sd">            ----------</span>
+<span class="sd">            tol : float, default = 1e-10</span>
+<span class="sd">                Error tolerance to decide the closeness of a value to "1" for</span>
+<span class="sd">                both the test of convergence (compares eigenvalue magnitude</span>
+<span class="sd">                to the unit circle's radiud) and the test of consensus</span>
+<span class="sd">                (compares eigenvalues to one).</span>
+<span class="sd">                Required to be non-negative.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            limit solution : np.ndarray | None</span>
+<span class="sd">                If there is no convergence or consensus, None is returned.</span>
+
+<span class="sd">            Raises</span>
+<span class="sd">            ------</span>
+<span class="sd">            TypeError</span>
+<span class="sd">                If 'tol' input isn't of float type.</span>
+<span class="sd">            ValueError</span>
+<span class="sd">                If 'tol' input is negative or if the limit solution indicates</span>
+<span class="sd">                a wrong input in the model (the user opinions in the limit</span>
+<span class="sd">                aren't in the [0,1] interval).</span>
+
+<span class="sd">            See Also</span>
+<span class="sd">            --------</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_there_consensus</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Mohammad Shirzadi, Emilio Cruciani, Ahad N. Zehmakan;</span>
+<span class="sd">            "Opinion Dynamics: A Comprehensive Overview", page 23.</span>
+
+<span class="sd">            Yucheng Dong, Zhaogang Ding, Gang Kou;</span>
+<span class="sd">            "Social Network DeGroot Model", theorem 1.3 at page 7.</span>
+<span class="sd">        """</span>
+
+        <span class="c1"># The 'tol' checks are done with the convergence test</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_there_consensus</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjacency</span>
+
+        <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">left_eigenvecs</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">sparse</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigs</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
+                                                            <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                                            <span class="n">which</span><span class="o">=</span><span class="s2">"LM"</span><span class="p">)</span>
+        <span class="n">w_vect</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">left_eigenvecs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+        <span class="n">w_vect</span> <span class="o">/=</span> <span class="n">w_vect</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">consensus</span> <span class="o">=</span> <span class="n">w_vect</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">consensus</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">consensus</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Consensus calculation yielded an unexpected "</span>
+                             <span class="s2">"result, possibly due to inadequate "</span>
+                             <span class="s2">"input matrices of the model."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prejudice</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">consensus</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convergence_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">""" Calculates the convergence rate of a De Groot model,</span>
+<span class="sd">            that corresponds to the absolute value of the second</span>
+<span class="sd">            highest eigenvalue :math:`λ_{2}` (in module).</span>
+
+<span class="sd">            The convergence speed can then be expressed as:</span>
+
+<span class="sd">            .. math::</span>
+<span class="sd">                |x^* - x(k)| &lt;= D|λ_{2}|^k, \qquad k \to \infty</span>
+
+<span class="sd">            where x* is the limit_solution, x(k) is the current</span>
+<span class="sd">            iteration of the opinion vector and D is a constant &gt;=0.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            float</span>
+<span class="sd">                convergence rate (:math:`|λ_{2}|`): float within 0 and 1</span>
+<span class="sd">                Note that a convergence rate of '1' is to be interpreted</span>
+<span class="sd">                as the model never converging.</span>
+
+<span class="sd">            Raises</span>
+<span class="sd">            ------</span>
+<span class="sd">            ValueError</span>
+<span class="sd">                If the calculated convergence rate isn't in the [0,1] interval.</span>
+
+<span class="sd">            See Also</span>
+<span class="sd">            --------</span>
+<span class="sd">            ~friedkin_johnsen.opinion_models.de_groot.DeGrootModel.is_convergent</span>
+
+<span class="sd">            References</span>
+<span class="sd">            ----------</span>
+<span class="sd">            Yucheng Dong, Zhaogang Ding, Gang Kou;</span>
+<span class="sd">            "Social Network DeGroot Model", theorem 1.4 at page 7.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_convergence_rate"</span><span class="p">):</span>
+
+            <span class="c1"># self.eigenvalues are already in decreasing order of magnitude</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_convergence_rate</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eigenvalues</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+            <span class="c1"># Surely not negative due to absolute value, so only &lt;=1 check</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_convergence_rate</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_convergence_rate</span><span class="p">,</span> <span class="mi">1</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Convergence rate calculation yielded an "</span>
+                                 <span class="s2">"unexpected result, possibly due to "</span>
+                                 <span class="s2">"inadequate input matrices of the model."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_convergence_rate</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

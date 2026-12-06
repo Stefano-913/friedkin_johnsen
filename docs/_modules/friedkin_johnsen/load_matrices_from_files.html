@@ -1,0 +1,321 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>friedkin_johnsen.load_matrices_from_files &mdash; friedkin_johnsen 0.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            friedkin_johnsen
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../API/modules.html">Friedkin Johnsen</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">friedkin_johnsen</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">friedkin_johnsen.load_matrices_from_files</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for friedkin_johnsen.load_matrices_from_files</h1><div class="highlight"><pre>
+<span></span><span class="sd">""" Functions to load a matrix from a file and convert it to a 2D Numpy</span>
+<span class="sd">    ndarray.</span>
+
+<span class="sd">    The file's path gets validated first (existence, non-empty) and then its</span>
+<span class="sd">    content is converted to the 2D Numpy ndarray.</span>
+<span class="sd">    The supported file extensions are .csv and .json.</span>
+
+<span class="sd">    .. rubric:: Functions</span>
+
+<span class="sd">    load_matrix_from_csv</span>
+<span class="sd">        Loads a matrix from a .csv file.</span>
+
+<span class="sd">    load_matrix_from_json</span>
+<span class="sd">        Loads a matrix from a .json file.</span>
+
+<span class="sd">    load_matrix_from_file</span>
+<span class="sd">        Loads a matrix from either a .csv or a .json file, choosing the</span>
+<span class="sd">        loader by its extension.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.matrix_conversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_2D_matrix</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">file_loading</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">""" Decorator that adds file checks to a file loader and converts its</span>
+<span class="sd">        output to a 2D Numpy ndarray.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the file doesn't exist.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the file is empty; if `func` fails to load the content</span>
+<span class="sd">            (ValueError or KeyError); or if the content can't be converted</span>
+<span class="sd">            to a non-empty 2D matrix.</span>
+<span class="sd">    """</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="n">file_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">relative_path</span><span class="p">,</span> <span class="n">file_name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> does not exist."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> is empty."</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error in the loading of </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">:"</span>
+                             <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+        <span class="n">matrix</span> <span class="o">=</span> <span class="n">to_2D_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">matrix</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> contains no data."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">matrix</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+
+
+<div class="viewcode-block" id="load_matrix_from_csv">
+<a class="viewcode-back" href="../../API/matrices/load_matrices_from_files.html#friedkin_johnsen.load_matrices_from_files.load_matrix_from_csv">[docs]</a>
+<span class="nd">@file_loading</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_matrix_from_csv</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">""" Loads a matrix from a .csv file and converts it to a 2D Numpy ndarray.</span>
+<span class="sd">        Expected format is a set of numbers separated by commas where the rows</span>
+<span class="sd">        are separated by newlines (e.g., "11, 12\\n 21, 22").</span>
+<span class="sd">        The matrix provided in the file must be compatible with np.array</span>
+<span class="sd">        conversion, must not contain complex numbers as well as NaN or</span>
+<span class="sd">        infinite values.</span>
+
+<span class="sd">        Values are required to be numeric and are accepted as long as they do</span>
+<span class="sd">        not need to be evaluated (e.g. "sqrt(5)" is not).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_name : str</span>
+<span class="sd">            Name of the .csv file from which to import the matrix.</span>
+
+<span class="sd">        relative_path : str, default=Path.cwd()</span>
+<span class="sd">            Directory containing the file</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            2D matrix with the content of the file</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the file isn't in the inserted path.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the file is empty; if the conversion to np.ndarray failed;</span>
+<span class="sd">            or the resulting matrix is empty.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">","</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_matrix_from_json">
+<a class="viewcode-back" href="../../API/matrices/load_matrices_from_files.html#friedkin_johnsen.load_matrices_from_files.load_matrix_from_json">[docs]</a>
+<span class="nd">@file_loading</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_matrix_from_json</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""" Loads a matrix from a .json file and converts it to a 2D Numpy ndarray.</span>
+<span class="sd">        Expected format of the data is analogous to a 2D python list</span>
+<span class="sd">        (e.g. "[[11, 12], [21, 22]]").</span>
+
+<span class="sd">        The data can be provided without any other structure (in which case,</span>
+<span class="sd">        the entirety of the content of the file will be evaluated for</span>
+<span class="sd">        conversion) or inside the standard .json format, in which case the</span>
+<span class="sd">        data is expected to be under the "matrix" key.</span>
+
+<span class="sd">        The matrix provided in the file must be compatible with np.array</span>
+<span class="sd">        conversion, must not contain complex numbers or numeric expressions,</span>
+<span class="sd">        as well as NaN or infinite values.</span>
+
+<span class="sd">        If the data is provided as a dictionary (and in that circumstance</span>
+<span class="sd">        only), the data can also be provided as a string version</span>
+<span class="sd">        (e.g. {"matrix": "[[11, 12], [21, 22]]"}).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_name : str</span>
+<span class="sd">            Name of the .json file from which to import the matrix</span>
+
+<span class="sd">        relative_path : str, default=Path.cwd()</span>
+<span class="sd">            Directory containing the file</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            2D matrix with the content of the file.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the file doesn't exist in the given path.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the conversion to np.ndarray failed, due to either defective</span>
+<span class="sd">            content (the accepted formats are numeric, list or dictionary);</span>
+<span class="sd">            or, in case the data is provided as a dictionary, if there is no</span>
+<span class="sd">            "matrix" key.</span>
+<span class="sd">            Can also raise in case of either empty resulting matrix or</span>
+<span class="sd">            empty file.</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="n">data</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The data in </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> must be either in "</span>
+                             <span class="sa">f</span><span class="s2">"list or dictionary format, currently of type "</span>
+                             <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">'."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="s2">"matrix"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a 'matrix' key in </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">, "</span>
+                           <span class="sa">f</span><span class="s2">"found keys: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="s2">"matrix"</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="load_matrix_from_file">
+<a class="viewcode-back" href="../../API/matrices/load_matrices_from_files.html#friedkin_johnsen.load_matrices_from_files.load_matrix_from_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_matrix_from_file</span><span class="p">(</span><span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                          <span class="n">relative_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""" Loads a matrix from either a .json or a .csv file and converts it</span>
+<span class="sd">        to a 2D Numpy ndarray.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_name : str</span>
+<span class="sd">            Name of the file from which to import the matrix</span>
+<span class="sd">            (supported formats are .csv and .json)</span>
+
+<span class="sd">        relative_path : str, default=Path.cwd()</span>
+<span class="sd">            Directory containing the file</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            2D matrix with the contents of the file</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the file isn't in the inserted path.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the file has an unsupported extension or is empty;</span>
+<span class="sd">            or if the conversion to np.ndarray failed, due to either defective</span>
+<span class="sd">            data or a wrong corresponding key in the .json format</span>
+<span class="sd">            (key must be "matrix").</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        ~friedkin_johnsen.load_matrices_from_files.load_matrix_from_csv</span>
+<span class="sd">        ~friedkin_johnsen.load_matrices_from_files.load_matrix_from_json</span>
+<span class="sd">    """</span>
+    <span class="n">file_extension</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file_name</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">file_extension</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="s2">". "</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"File '</span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2">' is without extension."</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">file_extension</span> <span class="o">==</span> <span class="s2">".csv"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">load_matrix_from_csv</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">file_extension</span> <span class="o">==</span> <span class="s2">".json"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">load_matrix_from_json</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"File '</span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2">' has an unsupported file "</span>
+                         <span class="sa">f</span><span class="s2">"extension: '</span><span class="si">{</span><span class="n">file_extension</span><span class="si">}</span><span class="s2">'. Only .csv "</span>
+                         <span class="sa">f</span><span class="s2">"and .json are supported."</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Stefano Liazza.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
