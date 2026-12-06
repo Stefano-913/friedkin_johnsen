@@ -447,6 +447,12 @@ Here we can see a clearer picture of the import dependencies, which will be of g
 
 ---
 
+## Known issues
+
+**Commit history:** during the writing of the project I conflated commit and push standards, so I committed only every few weeks and the history has very few large commits instead of small incremental ones.  
+I realized my mistake after the completion of the project and there has been an attempt to improve the workflow in the writing of the documentation, but the earlier history can't be rewritten to reflect the real development steps.  
+I am of course available for any clarification or further discussion.
+
 ## Bibliography
 - Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;
 "Opinion evolution in time-varying social influence networks
