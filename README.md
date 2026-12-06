@@ -49,7 +49,7 @@ The matrices can be submitted by the user in either `.json` or `.csv` files (mor
 The main interface for the various settings is a configuration file generated
 during the program's launch ([here](#configuration-file)) that the user can fill out according to their wishes.
 
-The output of the simulation will be provided as raw data in a .json file, to be
+The output of the simulation will be provided as raw data in a `.json` file, to be
 analyzed separately, and it consists of the trajectory of agents' opinions during
 the simulation provided as a dictionary:
 
@@ -151,6 +151,8 @@ For development, it's recommended to also use the `requirements_dev` file in add
   python -m pip install --editable .
 ```
 
+---
+
 ## Usage
 After installation, the module can be simply called from CLI by its name, _friedkin_johnsen_.
 
@@ -218,7 +220,7 @@ The first and last step will always be saved in the output file, so this input j
 
 #### Configuration file
 The configuration file is the primary tool that handles which matrices are actually loaded into the model.  
-As previously mentioned, every matrix can be either loaded from a file or randomly generated: user provided matrices are always given priority, as rng  ones are meant to act as filler for missing pieces and hence prioritize seamless integration.  
+As previously mentioned, every matrix can be either loaded from a file or randomly generated: user provided matrices are always given priority, as rng ones are meant to act as filler for missing pieces and hence prioritize seamless integration.  
 For this reason, entries such as "number_of_nodes" aren't to be seen as descriptive of the actual output model; but rather as backup inputs in case the user didn't provide any matrix to deduce that information from.
 
 The file is conceptually composed of two sections: a universal one (applied to all matrices) and a matrix-specific one.  
@@ -351,7 +353,7 @@ Press the Enter key when finished to proceed with the simulation(s):
 ```
 Since no "--config-dir"/"-cd" or option was added, the configuration file is created in the current directory.  
 It can now be edited with the file paths of the matrices. Since the user-provided matrices take precedence over the machine-generated ones (and here we generate none), all the other parameters can be left untouched or even have their keys deleted.
-```
+``` json
 {
   "mtx_files_directory": null,
   "number_of_nodes": 1000,
@@ -374,7 +376,7 @@ After pressing the Enter key, a "simulation_result.json" file is created which c
 
 Configuration files can be reused for multiple simulations, but if the user would like to reset the current one to default values, they can add the '-r' flag to the package call.
 ```bash
-$ friedkin-johnsen -r
+$ friedkin-johnsen -rc
 ```
 
 #### Randomly generated matrix
@@ -419,7 +421,7 @@ If we were to generate all three matrices, that entry should be changed as well.
 
 #### Matrices in other directories
 If your matrices are in a directory different from the one you're currently in, another option is to simply choose to use an absolute path:
-```
+``` json
 {
   "mtx_files_directory": null,
   "number_of_nodes": 1000,
@@ -460,15 +462,17 @@ Current directory > --config-dir > "mtx_files_directory" > "file_name"
 
 Again, this is how it works but usually there's just no need to define a config-dir different from the current one.
 
+---
+
 ## Directory structure
 ![directory structure flowchart](friedkin_johnsen/project_flowchart.png)
 Here we can see a clearer picture of the import dependencies, which will be of great help in the discussion of the organization of the modules:
 - error_messages: an helper module to improve context in errors (admittedly superfluous and mainly used to familiarize with the libraries);
--  get_matrices: package containing all matrix-related functions, with the 'get_matrices.py' module as primary access point:  
+-  **get_matrices**: package containing all matrix-related functions, with the 'get_matrices.py' module as primary access point:  
    * 'load_matrices_from_files.py' and 'matrix_conversion.py' mainly provide the tools to extract a matrix from .json or .csv file and convert it to np.ndarray type;
    * 'matrix_check.py' and 'matrix_utils.py' work to retrieve information from input matrices and normalize them, respectively;
    * 'get_matrices.py' completes the process by using the previous modules to retrieve the matrices, convert and validate them and finally adding the missing ones using 'build_rng_matrices.py';
-*  opinion matrices: contains the opinion models (base opinion model, De Groot, Friedkin-Johnsen);
+*  **opinion matrices**: contains the opinion models ('base opinion model', 'De Groot', 'Friedkin-Johnsen');
 * 'simulation.py' introduces the chance to run parallel simulations;
 * 'handle_config_file.py' and 'output_file.py' simply handle the configuration and output files respectively.
 
