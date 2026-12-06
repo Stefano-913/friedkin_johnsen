@@ -14,3 +14,6 @@ docs/generated/
 
 # Sphinx cached
 docs/.doctrees
+
+.coverage
+coverage.xml
