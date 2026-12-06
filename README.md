@@ -445,6 +445,17 @@ Here we can see a clearer picture of the import dependencies, which will be of g
 * 'simulation.py' introduces the chance to run parallel simulations;
 * 'handle_config_file.py' and 'output_file.py' simply handle the configuration and output files respectively.
 
+---
+
+## Bibliography
+- Anton V.Proskurnikov, Roberto Tempo, Ming Cao, Noah E. Friedkin;
+"Opinion evolution in time-varying social influence networks
+with prejudiced agents";
+
+- Anton V.Proskurnikova, Roberto Tempo;
+"A Tutorial on Modeling and Analysis of Dynamic Social
+Networks. Part I".
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first
