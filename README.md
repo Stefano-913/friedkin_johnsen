@@ -388,6 +388,8 @@ If the user wants randomly generated matrices that still yield reproductible res
 Notice how the "number of nodes" entry can still be left untouched: we provided two matrices that the program can deduce that from, so the parameter from the file just isn't used.  
 If we were to generate all three matrices, that entry should be changed as well.
 
+> NOTE: **3** is the **minimum number of users required** for the random matrices to be generated, either manually inserted in the config file entry or implicitly defined via input.
+
 #### Matrices in other directories
 If your matrices are in a directory different from the one you're currently in, another option is to simply choose to use an absolute path:
 ```
