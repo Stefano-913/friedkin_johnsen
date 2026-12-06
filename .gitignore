@@ -1,0 +1,16 @@
+__pycache__/
+*.egg-info/
+
+.vscode
+
+build
+
+# Sphinx build directory
+docs/build/
+docs/source/_static/
+docs/source/_templates/
+docs/_autosummary/
+docs/generated/
+
+# Sphinx cached
+docs/.doctrees
