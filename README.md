@@ -261,6 +261,10 @@ Matrices can be provided in either .csv or .json files:
   * in a dictionary, under the "matrix" key.  
 `{... , "matrix": [[0, 1], [1, 0]], ...}`
 
+>NOTE: A 1D input matrix ([0, 1,... 0]) can also be accepted and is considered as **n** agents with one topic, as an alternative notation for a 2D matrix of **n**x**1** shape ([[0], [1],... [0]]).  
+> This is done to improve readability in single topic simulations ([0, 1, 0] VS [[0], [1], [0]]) and comes at the expense of consistency only, since a single user wouldn't really have any simulation to begin with anyway.  
+>A 2D input of shape **1**×**k** ([[0, 1, 0]]) keeps the standard meaning of one agent with **k** topics.
+
 #### Matrix requirements
 As discussed in the models[] section, the matrices are subject to some requirements.
 The most strict ones are the following (an infringement on these will throw an error):
