@@ -209,7 +209,8 @@ tolerance, snapshot-freq, config-file.
 The most significant impact would be during the convergence check, where a comparison between the current simulation state and another floating-point vector is executed (be said vector the limit solution or the following step): an higher tolerance would simply make the simulation end sooner as the convergence criterion would be more easily satisfied.  
 This aspect again is largely inconsequential for oscillating models.
 
-> **NOTE**: "Tolerance" is also used in the comparison between the susceptibility matrix's values and "1" to assess whether or not to use the Friedkin-Johnsen model or switch to De Groot: in case of susceptibility values exceptionally close to "1" or extremely lask tolerance, one could inadvertedly run a De Groot simulation.
+> [!NOTE]
+> "Tolerance" is also used in the comparison between the susceptibility matrix's values and "1" to assess whether or not to use the Friedkin-Johnsen model or switch to De Groot: in case of susceptibility values exceptionally close to "1" or extremely lask tolerance, one could inadvertedly run a De Groot simulation.
 
 #### Snapshot frequency
 This variable was already briefly introduced in an example in the ["matrices"](#the-matrices) section and it simply dictates the frequency at which the user wishes to save intermediate steps of the simulation.  
@@ -268,7 +269,8 @@ Every entry in the "params" section is used only and only if that matrix is rand
 ```
 For further details about the "param" arguments in the matrix-specific sections, the user is recommended to check the documentation of the [rng builders](https://stefano-913.github.io/friedkin_johnsen/API/matrices/build_rng_matrices.html).
 
-> **WARNING**: It's highly unadvised to set the same seed between prejudice and susceptibility matrices, as they share sampling technique and it would result in every node having a prejudice value identical to its susceptibility.
+> [!WARNING]
+> It's highly unadvised to set the same seed between prejudice and susceptibility matrices, as they share sampling technique and it would result in every node having a prejudice value identical to its susceptibility.
 
 #### Matrix format input
 
@@ -284,7 +286,8 @@ Matrices can be provided in either .csv or .json files:
   * in a dictionary, under the "matrix" key.  
 `{... , "matrix": [[0, 1], [1, 0]], ...}`
 
->NOTE: A 1D input matrix ([0, 1,... 0]) can also be accepted and is considered as **n** agents with one topic, as an alternative notation for a 2D matrix of **n**x**1** shape ([[0], [1],... [0]]).  
+>[!NOTE]
+>A 1D input matrix ([0, 1,... 0]) can also be accepted and is considered as **n** agents with one topic, as an alternative notation for a 2D matrix of **n**x**1** shape ([[0], [1],... [0]]).  
 > This is done to improve readability in single topic simulations ([0, 1, 0] VS [[0], [1], [0]]) and comes at the expense of consistency only, since a single user wouldn't really have any simulation to begin with anyway.  
 >A 2D input of shape **1**×**k** ([[0, 1, 0]]) keeps the standard meaning of one agent with **k** topics.
 
@@ -411,7 +414,8 @@ If the user wants randomly generated matrices that still yield reproductible res
 Notice how the "number of nodes" entry can still be left untouched: we provided two matrices that the program can deduce that from, so the parameter from the file just isn't used.  
 If we were to generate all three matrices, that entry should be changed as well.
 
-> NOTE: **3** is the **minimum number of users required** for the random matrices to be generated, either manually inserted in the config file entry or implicitly defined via input.
+> [!NOTE]
+>**3** is the **minimum number of users required** for the random matrices to be generated, either manually inserted in the config file entry or implicitly defined via input.
 
 #### Matrices in other directories
 If your matrices are in a directory different from the one you're currently in, another option is to simply choose to use an absolute path:
