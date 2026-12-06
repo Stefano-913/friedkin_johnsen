@@ -17,14 +17,14 @@ Turning to the models at hand:
 in a De Groot model, the evolution of an agent's opinion is simply the weighted averaging of its neighbours';  
 while a Friedkin-Johnsen model considers another matrix in the system evolution: a susceptibility diagonal matrix, that determines the tendency of an agent to stick to its original opinion (or "prejudice").
 
-The Friedkin-Johnsen model can degenerate in a De Groot model if its susceptibility matrix's diagonal is comprised exclusively of "1" values and the choice between either models is automatic based on the susceptibility matrix provided.
-More details about the models can be found here [docs].
+The Friedkin-Johnsen model can degenerate in a De Groot model if its susceptibility matrix's diagonal is comprised exclusively of "1" values and the choice between either models is automatic based on the susceptibility matrix provided.  
+More details about the models can be found [here](https://stefano-913.github.io/friedkin_johnsen/API/opinion_models/opinion_models.html).
 
 ### The matrices
 
-The matrices can be submitted by the user in either .json or .csv files (more on that [here]), or they can be randomly generated from scratch according to user-defined parameters.  
+The matrices can be submitted by the user in either `.json` or `.csv` files (more on that [here](#matrix-format-input)), or they can be randomly generated from scratch according to user-defined parameters.  
 The main interface for the various settings is a configuration file generated
-during the program's launch ([]) that the user can fill out according to their wishes.
+during the program's launch ([here](#configuration-file)) that the user can fill out according to their wishes.
 
 The output of the simulation will be provided as raw data in a .json file, to be
 analyzed separately, and it consists of the trajectory of agents' opinions during
@@ -101,10 +101,10 @@ Periodic systems will always run for the number of steps given to them.
 Python version supported : 3.12 | 3.13 | 3.14  
 
 The project was tested both on Windows and Linux.  
-The full list of requirements for use is in [requirements.txt].
+The full list of requirements for use is in [requirements.txt](https://github.com/Stefano-913/friedkin_johnsen/blob/main/requirements.txt).
 
 ## Installation
-Since the current Python version isn't supported, the suggested way to install the `Friedkin-Johnsen` package is making use of Conda environments:  
+Since the current Python version isn't supported, the suggested way to install the `Friedkin-Johnsen` package is making use of [conda](https://anaconda.org/channels/conda-forge/packages/python/overview) environments:  
 
 1. if you don't have a suitable conda environment that maintains any of the supported Python versions already, create one:  
 ('env_name' being a placeholder for your chosen name)
@@ -134,7 +134,7 @@ After installation, the module can be simply called from CLI by its name, _fried
 There are many flags that the program can be launched with, that can be largely grouped by scope:
 - settings for the number of simulations and workers;
 - settings for the simulation(s) in and of themselves;
-- file handling, that include the configuration file that will be explained more in depth [here].
+- file handling, that include the configuration file that will be explained more in depth [here](#configuration-file).
 
 ```
 usage: friedkin-johnsen [-h] [--no-simulations NO_SIMULATIONS] [--no-workers NO_WORKERS]
@@ -189,7 +189,7 @@ This aspect again is largely inconsequential for oscillating models.
 > **NOTE**: "Tolerance" is also used in the comparison between the susceptibility matrix's values and "1" to assess whether or not to use the Friedkin-Johnsen model or switch to De Groot: in case of susceptibility values exceptionally close to "1" or extremely lask tolerance, one could inadvertedly run a De Groot simulation.
 
 #### Snapshot frequency
-This variable was already briefly introduced in an example [here] and it simply dictates the frequency at which the user wishes to save intermediate steps of the simulation.  
+This variable was already briefly introduced in an example in the ["matrices"](#the-matrices) section and it simply dictates the frequency at which the user wishes to save intermediate steps of the simulation.  
 The first and last step will always be saved in the output file, so this input just dictates the number of snapshots taken throughout the simulation instead.
 
 #### Configuration file
@@ -202,7 +202,7 @@ The universal section is constituted of:
 - "number of nodes": is the number of agents used in the matrix generation without any user-provided one to act as reference (cited above as **n**);
 - "mtx_files_directory" is the directory where the matrix files are located (assuming they are together). Relative paths are also accepted and they are resolved against the "config-dir" input path (current working directory by default).
 
-In the individual section, every matrix has the "file_name" entry, which is in fact the file where the matrix is looked for (accepted file formats are either .csv or .json, more [here]).  
+In the individual section, every matrix has the "file_name" entry, which is in fact the file where the matrix is looked for (accepted file formats are either .csv or .json, more [here](#matrix-format-input)).  
 If "file_name" is a relative path, it is resolved against "mtx_files_directory" if present, otherwise against "config-dir".
 
 Every entry in the "params" section is used only and only if that matrix is randomly generated and otherwise disregarded. Among these, the most noteworthy entry is the seed, which can be defined for each individual matrix (the default "null" seed generates a different matrix every simulation).
@@ -243,7 +243,7 @@ Every entry in the "params" section is used only and only if that matrix is rand
   }
 }
 ```
-For further details about the "param" arguments in the matrix-specific sections, the user is recommended to check the documentation of the [rng builders].
+For further details about the "param" arguments in the matrix-specific sections, the user is recommended to check the documentation of the [rng builders](https://stefano-913.github.io/friedkin_johnsen/API/matrices/build_rng_matrices.html).
 
 > **WARNING**: It's highly unadvised to set the same seed between prejudice and susceptibility matrices, as they share sampling technique and it would result in every node having a prejudice value identical to its susceptibility.
 
@@ -266,7 +266,7 @@ Matrices can be provided in either .csv or .json files:
 >A 2D input of shape **1**×**k** ([[0, 1, 0]]) keeps the standard meaning of one agent with **k** topics.
 
 #### Matrix requirements
-As discussed in the models[] section, the matrices are subject to some requirements.
+As discussed in the [models](#the-models) section, the matrices are subject to some requirements.
 The most strict ones are the following (an infringement on these will throw an error):
 - **adjacency matrix** must be a square 2D matrix with no row comprised entirely of "0"s (every agent must have an incoming edge);
 - **susceptibility** must be square 2D diagonal matrix.
@@ -383,7 +383,7 @@ all we need to do is add "prejudice.json" and "susceptibility.json" in the confi
 ```
 Make sure to read the documentation of the respective builders as you do that, otherwise it's very easy to insert invalid values: here, for example, setting the "mean_node_degree" any higher would've triggered an Error.
 
-If the user wants randomly generated matrices that still yield reproductible results across simulations, it's recommended to fix the seed (with due caution [[warning]]).
+If the user wants randomly generated matrices that still yield reproductible results across simulations, it's recommended to fix the seed with due caution ([see warning](#configuration-file)).
 
 Notice how the "number of nodes" entry can still be left untouched: we provided two matrices that the program can deduce that from, so the parameter from the file just isn't used.  
 If we were to generate all three matrices, that entry should be changed as well.
@@ -447,7 +447,7 @@ Here we can see a clearer picture of the import dependencies, which will be of g
 
 
 ## Testing
-The tests of the various modules are provided in the corresponding [tests] directory and executed from the project root directory with the following command:
+The tests of the various modules are provided in the corresponding [tests](https://github.com/Stefano-913/friedkin_johnsen/tree/main/friedkin_johnsen/tests) directory and executed from the project root directory with the following command:
 
 ```bash
 python -m pytest ./friedkin_johnsen/tests/ --cov=friedkin_johnsen --cov-config=.coveragerc
