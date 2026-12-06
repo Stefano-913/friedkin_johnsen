@@ -3,12 +3,12 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-friedkin_johnsen documentation
+Friedkin Johnsen documentation
 ==============================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+**Friedkin_Johnsen** is a Python package that implements the theory of continuous
+opinion models (De Groot, Friedkin-Johnsen) and applies it to a given set of
+matrices (either user provided or generated).
 
 
 .. toctree::
