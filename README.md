@@ -414,12 +414,12 @@ all we need to do is add "prejudice.json" and "susceptibility.json" in the confi
   }
 }
 ```
-Make sure to read the documentation of the respective builders as you do that, otherwise it's very easy to insert invalid values: here, for example, setting the "mean_node_degree" any higher would've triggered an Error.
+Make sure to read the [documentation](https://stefano-913.github.io/friedkin_johnsen/API/matrices/build_rng_matrices.html) of the respective builders as you do that, otherwise it's very easy to insert invalid values: here, for example, setting the "mean_node_degree" any higher would've triggered an Error; as we are trying to create an adjacency matrix with 4 nodes and "mean_node_degree" is required to be lower than the requested number of nodes but higher than 1 (hence, in this case, either 2 or 3).
 
 If the user wants randomly generated matrices that still yield reproductible results across simulations, it's recommended to fix the seed with due caution ([see warning](#configuration-file)).
 
-Notice how the "number of nodes" entry can still be left untouched: we provided two matrices that the program can deduce that from, so the parameter from the file just isn't used.  
-If we were to generate all three matrices, that entry should be changed as well.
+Notice how the "number of nodes" entry can still be left untouched: we provided two matrices that the program can deduce that from, so the parameter from the file just isn't used. The user is still encouraged to update it to be representative of the actual number of agents in the simulation though, mainly for ease of checking and documenting purposes.    
+If we were to generate all three matrices, that entry would then become mandatory.
 
 > [!NOTE]
 >**3** is the **minimum number of users required** for the random matrices to be generated, either manually inserted in the config file entry or implicitly defined via input.
