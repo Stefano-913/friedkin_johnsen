@@ -9,6 +9,7 @@ matrices.
 #### [Overview](#overview)
 - ##### [The models](#the-models-1)
 - ##### [The matrices](#the-matrices-1)
+- ##### [The output](#the-output-1)
 #### [Requirements](#requirements-1)
 #### [Installation](#installation-1)
 #### [Usage](#usage-1)
@@ -49,6 +50,7 @@ The matrices can be submitted by the user in either `.json` or `.csv` files (mor
 The main interface for the various settings is a configuration file generated
 during the program's launch ([here](#configuration-file)) that the user can fill out according to their wishes.
 
+### The output
 The output of the simulation will be provided as raw data in a `.json` file, to be
 analyzed separately, and it consists of the trajectory of agents' opinions during
 the simulation provided as a dictionary:
