@@ -91,7 +91,7 @@ in a given run the matrices always share the number of users and of topics (resp
                  [ 0.7329652472402154, 0.3011163582484242 ]
               ],
         "28": [
-                [ 0.6877964031073315, 0.21474902211149766 ],
+                 [ 0.6877964031073315, 0.21474902211149766 ],
                  [ 0.6278102226093688, 0.2544168906882672 ],
                  [ 0.7329652525480417, 0.3011163458770536 ]
               ]
@@ -132,7 +132,7 @@ The project was tested both on Windows and Linux.
 The full list of requirements for use is in [requirements.txt](https://github.com/Stefano-913/friedkin_johnsen/blob/main/requirements.txt).
 
 ## Installation
-Since the current Python version isn't supported, the suggested way to install the `Friedkin-Johnsen` package is making use of [conda](https://anaconda.org/channels/conda-forge/packages/python/overview) environments:  
+Since the latest Python version isn't supported, the suggested way to install the `Friedkin-Johnsen` package is making use of [conda](https://anaconda.org/channels/conda-forge/packages/python/overview) environments:  
 
 1. if you don't have a suitable conda environment that maintains any of the supported Python versions already, create one:  
 ('env_name' being a placeholder for your chosen name)
@@ -164,7 +164,7 @@ After installation, the module can be simply called from CLI by its name, _fried
 There are many flags that the program can be launched with, that can be largely grouped by scope:
 - settings for the number of simulations and workers;
 - settings for the simulation(s) in and of themselves;
-- file handling, that include the configuration file that will be explained more in depth [here](#configuration-file).
+- file handling, that include the configuration file (explained more in depth [here](#configuration-file)).
 
 ```
 usage: friedkin-johnsen [-h] [--no-simulations NO_SIMULATIONS] [--no-workers NO_WORKERS]
@@ -213,11 +213,11 @@ tolerance, snapshot-freq, config-file.
 
 #### Tolerance:  
 "Tolerance" is mainly used for the comparison of floating point values in numerous points of the program.  
-The most significant impact would be during the convergence check, where a comparison between the current simulation state and another floating-point vector is executed (be said vector the limit solution or the following step): an higher tolerance would simply make the simulation end sooner as the convergence criterion would be more easily satisfied.  
+The most significant impact would be during the convergence check, where a comparison between the current simulation state and another floating-point vector is executed (said vector being the limit solution or the following step): an higher tolerance would simply make the simulation end sooner as the convergence criterion would be more easily satisfied.  
 This aspect again is largely inconsequential for oscillating models.
 
 > [!NOTE]
-> "Tolerance" is also used in the comparison between the susceptibility matrix's values and "1" to assess whether or not to use the Friedkin-Johnsen model or switch to De Groot: in case of susceptibility values exceptionally close to "1" or extremely lask tolerance, one could inadvertedly run a De Groot simulation.
+> "Tolerance" is also used in the comparison between the susceptibility matrix's values and "1" to assess whether or not to use the Friedkin-Johnsen model or switch to De Groot: in case of all susceptibility values exceptionally close to "1" or extremely lask tolerance, one could inadvertedly run a De Groot simulation.
 
 #### Snapshot frequency
 This variable was already briefly introduced in an example in the ["matrices"](#the-matrices) section and it simply dictates the frequency at which the user wishes to save intermediate steps of the simulation.  
@@ -226,7 +226,7 @@ The first and last step will always be saved in the output file, so this input j
 #### Configuration file
 The configuration file is the primary tool that handles which matrices are actually loaded into the model.  
 As previously mentioned, every matrix can be either loaded from a file or randomly generated: user provided matrices are always given priority, as rng ones are meant to act as filler for missing pieces and hence prioritize seamless integration.  
-For this reason, entries such as "number_of_nodes" aren't to be seen as descriptive of the actual output model; but rather as backup inputs in case the user didn't provide any matrix to deduce that information from.
+**For this reason, entries such as "number_of_nodes" aren't to be seen as descriptive of the actual output model; but rather as backup inputs in case the user didn't provide any matrix to deduce that information from.**
 
 The file is conceptually composed of two sections: a universal one (applied to all matrices) and a matrix-specific one.  
 The universal section is constituted of:
@@ -277,7 +277,7 @@ Every entry in the "params" section is used only and only if that matrix is rand
 For further details about the "param" arguments in the matrix-specific sections, the user is recommended to check the documentation of the [rng builders](https://stefano-913.github.io/friedkin_johnsen/API/matrices/build_rng_matrices.html).
 
 > [!WARNING]
-> It's highly unadvised to set the same seed between prejudice and susceptibility matrices, as they share sampling technique and it would result in every node having a prejudice value identical to its susceptibility.
+> It's highly unadvised to fix the same seed between prejudice and susceptibility matrices, as they share sampling technique and it would result in every node having a prejudice value identical to its susceptibility.
 
 #### Matrix format input
 
@@ -294,9 +294,9 @@ Matrices can be provided in either .csv or .json files:
 `{... , "matrix": [[0, 1], [1, 0]], ...}`
 
 >[!NOTE]
->A 1D input matrix ([0, 1,... 0]) can also be accepted and is considered as **n** agents with one topic, as an alternative notation for a 2D matrix of **n**x**1** shape ([[0], [1],... [0]]).  
-> This is done to improve readability in single topic simulations ([0, 1, 0] VS [[0], [1], [0]]) and comes at the expense of consistency only, since a single user wouldn't really have any simulation to begin with anyway.  
->A 2D input of shape **1**×**k** ([[0, 1, 0]]) keeps the standard meaning of one agent with **k** topics.
+>A 1D input matrix (`[0, 1,... 0]`) can also be accepted and is considered to represent **n** agents with one topic, as an alternative notation for a 2D matrix of **n**x**1** shape (`[[0], [1],... [0]]`).  
+> This is done to improve readability in single topic simulations (`[0, 1, 0]` VS `[[0], [1], [0]]`) and comes at the expense of consistency only, since a single user wouldn't really have any simulation to begin with anyway.  
+>A 2D input of shape **1**×**k** (`[[0, 1, 0]]`) keeps the standard meaning of one agent with **k** topics.
 
 #### Matrix requirements
 As discussed in the [models](#the-models) section, the matrices are subject to some requirements.
@@ -379,7 +379,7 @@ It can now be edited with the file paths of the matrices. Since the user-provide
 ```
 After pressing the Enter key, a "simulation_result.json" file is created which contains the solution of our simulation.
 
-Configuration files can be reused for multiple simulations, but if the user would like to reset the current one to default values, they can add the '-r' flag to the package call.
+Configuration files can be reused for multiple simulations, but if the user would like to reset the current one to default values, they can add the '-rc' flag to the package call.
 ```bash
 $ friedkin-johnsen -rc
 ```
@@ -463,7 +463,7 @@ In a relatively common case, if you were to save all the matrices in the same di
 If the "mtx_files_directory" were also relative, it would still resolved against the directory the configuration file is in (that defaults to the current directory anyway).
 
 In case of every possible path being relative, one can think of the resolution process as a hierarchy of directories: every relative directory resolves against the one above it (and defaults to it also).  
-Current directory > --config-dir > "mtx_files_directory" > "file_name"
+Current directory > *--config-dir* > "mtx_files_directory" > "file_name"
 
 Again, this is how it works but usually there's just no need to define a config-dir different from the current one.
 
