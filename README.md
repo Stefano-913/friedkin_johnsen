@@ -487,6 +487,9 @@ python -m pytest ./friedkin_johnsen/tests/ --cov=friedkin_johnsen --cov-config=.
 The [pytest](https://pytest.org) package was used for the tests.  
 The coverage of the project is 95%, with only the `__main__` and the purely virtual methods of `BaseOpinionModel` not being run in the tests.
 
+Running the tests in the [`test_shared_models.py`](https://github.com/Stefano-913/friedkin_johnsen/blob/main/friedkin_johnsen/tests/test_opinion_models/test_models_shared.py) unit creates a tests/plots/ directory for visually checking the opinion models' output.
+Due to [documented](https://github.com/actions/setup-python/issues/1102) inconsistencies with Tcl on Windows CI seemingly also present in Python 3.12, the graphic components are disabled by default on Windows.  
+
 Helper functions have been used to simulate input files, especially for the loading of matrices and the creation of configuration files. These have been tested lightly, as their interconnectedness with the functions they were meant to test provided partial mutual validation due to the circularity of writing in a file and reading from it.
 
 ---
