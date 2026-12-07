@@ -30,10 +30,11 @@ matrices.
 ---
 
 ### The models
+An opinion model has as primary objective the study of the evolution of opinions in a certain population. The De Groot and Friedkin-Johnsen opinion models proposed here are both continuous (the opinions are represented with real numbers) and really close in structure, as latter can be considered an extension of the former.  
 
 Given a set of **n** agents (sometimes called "users"), their opinions are represented by a floating number in a [0, 1] interval and each agent's opinion evolves according to the ones of its neighbours.  
 Multiple topics can be analyzed simultaneously; so the vector that represents each one of a single user's opinions has **1**x**k** shape, with **k** number of topics kept track of.  
-The state of the system (the entirety of all users' opinions) would hence be described by a **n**x**k** matrix.
+The state of the system (the entirety of all users' opinions) would hence be described by a **n**x**k** matrix and in the scope of this package the starting opinion matrix will be referred to as "prejudice".
 
 The relationships between users, instead, are defined by an adjacency **n**x**n** matrix, which is required to be stochastic and have non-negative entries.
 
@@ -41,7 +42,9 @@ Turning to the models at hand:
 in a De Groot model, the evolution of an agent's opinion is simply the weighted averaging of its neighbours';  
 while a Friedkin-Johnsen model considers another matrix in the system evolution: a susceptibility diagonal matrix, that determines the tendency of an agent to stick to its original opinion (or "prejudice").
 
-The Friedkin-Johnsen model can degenerate in a De Groot model if its susceptibility matrix's diagonal is comprised exclusively of "1" values and the choice between either models is automatic based on the susceptibility matrix provided.  
+The Friedkin-Johnsen model can degenerate in a De Groot model the susceptibility values provided constitute an Identity matrix.  
+
+The choice between either models is automatic and based on the susceptibility matrix: the program always assumes a Friedkin-Johnsen model but, if the susceptibility is compatible with an Identity matrix within the input [tolerance](#tolerance-1), a De Groot model will be used instead.  
 More details about the models can be found [here](https://stefano-913.github.io/friedkin_johnsen/API/opinion_models/opinion_models.html).
 
 ### The matrices
